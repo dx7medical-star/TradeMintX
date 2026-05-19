@@ -1,0 +1,3324 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>TradeMintX</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background-color: #f2f2f6;
+    font-family: -apple-system, 'SF Pro Text', 'SF Pro Display', BlinkMacSystemFont, sans-serif;
+  }
+
+  /* Main content area */
+  .page-content {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: calc(60px + env(safe-area-inset-bottom) + 12px + 20px);
+    padding-top: calc(env(safe-area-inset-top, 20px) + 13px + 18px + 25px);
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+
+  /* Sahifa panellari — faqat tegishli menyu aktiv bo'lganda ko'rinadi */
+  .page-panel {
+    display: none;
+    width: 100%;
+  }
+  .page-panel.active {
+    display: block;
+  }
+
+  /* ===================== */
+  /* 1A KONTEYNER          */
+  /* ===================== */
+  .container-1a {
+    width: 100%;
+    height: 90px;
+    background-color: #ffffff;
+    border-radius: 24px;
+    position: relative;
+    overflow: hidden;
+    margin-top: -3px;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color 0.32s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .container-1a.pressed {
+    background-color: #d1d1d5;
+    transition: background-color 0s;
+  }
+  .container-1a-arrow {
+    position: absolute;
+    right: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 7px;
+    height: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .container-1a-arrow svg path {
+    transition: fill 0.32s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .container-1a.pressed .container-1a-arrow svg path {
+    fill: #a4a4aa;
+    transition: fill 0s;
+  }
+
+  /* ===================== */
+  /* LOGIN OVERLAY         */
+  /* ===================== */
+  .login-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: #f2f2f6;
+    z-index: 1100;
+    display: flex;
+    flex-direction: column;
+    transform: translateX(100%);
+    transition: transform 0.32s cubic-bezier(0.4, 0, 0.2, 1);
+    will-change: transform;
+  }
+  .login-overlay.open {
+    transform: translateX(0%);
+  }
+
+  .login-header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 1200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding-top: calc(env(safe-area-inset-top, 20px) + 13px);
+    padding-bottom: 14px;
+    background: rgba(242, 242, 246, 0.85);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+            backdrop-filter: saturate(180%) blur(20px);
+  }
+
+  .login-header-title {
+    font-family: -apple-system, 'SF Pro Display', BlinkMacSystemFont, sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: #000000;
+    line-height: 1;
+    letter-spacing: -0.3px;
+    text-align: center;
+  }
+
+  .login-back-btn {
+    position: fixed;
+    top: calc(env(safe-area-inset-top, 20px) + 0px);
+    left: 20px;
+    z-index: 1300;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background-color: #fbfbfb;
+    border: 1px solid #ffffff;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.12), 0 4px 12px rgba(0,0,0,0.10);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Kirish tugmasi — header bilan bir tekislikda, o'ng tomonda */
+  .login-btn-1a2 {
+    position: fixed;
+    top: calc(env(safe-area-inset-top, 20px) + 0px);
+    right: 20px;
+    z-index: 1300;
+    width: 86px;
+    height: 44px;
+    border-radius: 22px;
+    background-color: #007AFF;
+    border: 1px solid #30c9fe;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.12), 0 4px 12px rgba(0,0,0,0.10);
+    transition: opacity 0.15s;
+  }
+  .login-btn-1a2:active { opacity: 0.75; }
+
+  /* ===================== */
+  /* OVERLAY TUGMALARI     */
+  /* Overlay tashqarisiga  */
+  /* ko'chirilgan — dastlab*/
+  /* yashirilgan holat     */
+  /* ===================== */
+  #profileBackBtn,
+  #loginBackBtn,
+  #loginBtn1a2,
+  #sectionBackBtn,
+  #instrumentBackBtn {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .login-btn-1a2 span {
+    font-family: -apple-system, 'SF Pro Display', BlinkMacSystemFont, sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: #85ffff;
+    line-height: 1;
+  }
+
+  .login-body {
+    flex: 1;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-top: calc(env(safe-area-inset-top, 20px) + 13px + 18px + 14px + 25px);
+    padding-bottom: calc(60px + env(safe-area-inset-bottom) + 12px + 20px);
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+
+  /* 1A1 konteyner */
+  .container-1a1 {
+    width: 100%;
+    height: 158px;
+    background-color: #ffffff;
+    border-radius: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+  .container-1a1-divider {
+    position: absolute;
+    left: 20px;
+    right: 20px;
+    height: 1px;
+    background-color: #e8e8e9;
+    pointer-events: none;
+  }
+  /* Qator umumiy stili */
+  .login-row {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 52px;
+    display: flex;
+    align-items: center;
+  }
+  .login-row-label {
+    position: absolute;
+    left: 20px;
+    font-family: -apple-system, 'SF Pro Text', BlinkMacSystemFont, sans-serif;
+    font-size: 18px;
+    font-weight: 400;
+    color: #000000;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  .login-row-input {
+    position: absolute;
+    right: 20px;
+    font-family: -apple-system, 'SF Pro Text', BlinkMacSystemFont, sans-serif;
+    font-size: 18px;
+    font-weight: 400;
+    color: #919195;
+    background: transparent;
+    border: none;
+    outline: none;
+    text-align: right;
+    width: calc(100% - 120px);
+    -webkit-appearance: none;
+    appearance: none;
+    caret-color: #2f6fd0;
+  }
+  .login-row-input::placeholder {
+    color: #919195;
+  }
+  .login-row-input.has-value {
+    color: #2f6fd0;
+  }
+
+  /* Toggle (parolni saqlash) */
+  .login-toggle-track {
+    position: absolute;
+    right: 20px;
+    width: 63px;
+    height: 28px;
+    border-radius: 14px;
+    background-color: #c5c5c7;
+    transition: background-color 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    flex-shrink: 0;
+  }
+  .login-toggle-track.on {
+    background-color: #35c759;
+  }
+  .login-toggle-thumb {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 37px;
+    height: 24px;
+    border-radius: 12px;
+    background-color: #ffffff;
+    transition: left 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+    pointer-events: none;
+  }
+  /* On holatida: o'ng tomondan 2px — left = 63 - 37 - 2 = 24px */
+  .login-toggle-track.on .login-toggle-thumb {
+    left: 24px;
+  }
+
+  /* Xato xabari */
+  .login-error-msg {
+    display: none;
+    margin-top: 12px;
+    text-align: center;
+    font-family: -apple-system, 'SF Pro Text', BlinkMacSystemFont, sans-serif;
+    font-size: 14px;
+    font-weight: 400;
+    color: #fe4549;
+  }
+  .login-error-msg.visible {
+    display: block;
+  }
+
+  /* Aylana */
+  .avatar-circle {
+    position: absolute;
+    top: 15px;
+    left: 20px;
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background-color: #c5f1b6;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .avatar-circle span {
+    font-family: 'Calibri', 'Trebuchet MS', sans-serif;
+    font-size: 30px;
+    font-weight: 700;
+    color: #ffffff;
+    line-height: 1;
+    user-select: none;
+  }
+
+  /* Login nomi — yuqoridan 27px */
+  .user-name {
+    position: absolute;
+    top: 21px;
+    left: 90px;
+    font-family: -apple-system, 'SF Pro Display', BlinkMacSystemFont, sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: #000000;
+    line-height: 1.3;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: calc(100% - 100px);
+  }
+
+  /* Tavsif — pastdan 27px */
+  .user-sub {
+    position: absolute;
+    bottom: 23px;
+    left: 90px;
+    font-family: -apple-system, 'SF Pro Display', BlinkMacSystemFont, sans-serif;
+    font-size: 14px;
+    font-weight: 400;
+    color: #7f7f7f;
+    line-height: 1.3;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: calc(100% - 100px);
+  }
+
+  /* ===================== */
+  /* 2A KONTEYNER          */
+  /* ===================== */
+  .container-2a {
+    width: 100%;
+    height: 423px;
+    background-color: #ffffff;
+    border-radius: 24px;
+    position: relative;
+    overflow: hidden;
+    margin-top: -3px;
+  }
+
+  .container-2a-row {
+    position: absolute;
+    left: 0;
+    right: 0;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    background-color: transparent;
+    transition: background-color 0.32s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  /* 1-6-qator: qator 52px + pastki chiziq 1px = 53px press maydoni */
+  .container-2a-row.row-has-divider-below {
+    height: 53px !important;
+  }
+  /* 7-qator: ustidagi chiziq 1px + qator 52px = 53px press maydoni */
+  .container-2a-row.row-has-divider-above {
+    height: 53px !important;
+    top: 370px !important;
+  }
+
+  .container-2a-row.pressed {
+    background-color: #d1d1d5;
+    transition: background-color 0s;
+  }
+  .container-2a-row .container-2a-row-arrow svg path {
+    transition: fill 0.32s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .container-2a-row.pressed .container-2a-row-arrow svg path {
+    fill: #a4a4aa;
+    transition: fill 0s;
+  }
+
+  /* Chiziqlar — dekorativ, pointer-events yo'q, qator ostida */
+  .container-2a-divider {
+    position: absolute;
+    left: 20px;
+    right: 20px;
+    height: 1px;
+    background-color: #e8e8e9;
+    pointer-events: none;
+    z-index: 0;
+  }
+  /* Bosilgan qator z-index baland bo'ladi — chiziq ko'rinmaydi */
+  .container-2a-row {
+    z-index: 1;
+  }
+  .container-2a-divider.hidden-div {
+    opacity: 0;
+  }
+
+  /* ===================== */
+  /* BO'LIM OYNASI         */
+  /* ===================== */
+  .section-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: #f2f2f6;
+    z-index: 1100;
+    display: flex;
+    flex-direction: column;
+    transform: translateX(100%);
+    transition: transform 0.32s cubic-bezier(0.4, 0, 0.2, 1);
+    will-change: transform;
+  }
+  .section-overlay.open {
+    transform: translateX(0%);
+  }
+
+  .section-header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 1200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding-top: calc(env(safe-area-inset-top, 20px) + 13px);
+    padding-bottom: 14px;
+    background: rgba(242, 242, 246, 0.85);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+            backdrop-filter: saturate(180%) blur(20px);
+  }
+
+  .section-header-title {
+    font-family: -apple-system, 'SF Pro Display', BlinkMacSystemFont, sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: #000000;
+    line-height: 1;
+    letter-spacing: -0.3px;
+    text-align: center;
+  }
+
+  .section-back-btn {
+    position: fixed;
+    top: calc(env(safe-area-inset-top, 20px) + 0px);
+    left: 20px;
+    z-index: 1300;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background-color: #fbfbfb;
+    border: 1px solid #ffffff;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.12), 0 4px 12px rgba(0,0,0,0.10);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .section-body {
+    flex: 1;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-top: calc(env(safe-area-inset-top, 20px) + 13px + 18px + 14px + 25px);
+    padding-bottom: calc(60px + env(safe-area-inset-bottom) + 12px + 20px);
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+
+  .container-2a-row-label {
+    position: absolute;
+    left: 20px;
+    font-family: -apple-system, 'SF Pro Text', BlinkMacSystemFont, sans-serif;
+    font-size: 18px;
+    font-weight: 400;
+    color: #000000;
+    white-space: nowrap;
+  }
+
+  .container-2a-row-arrow {
+    position: absolute;
+    right: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 7px;
+    height: 12px;
+  }
+
+  .container-2a-divider {
+    position: absolute;
+    left: 20px;
+    right: 20px;
+    height: 1px;
+    background-color: #e8e8e9;
+  }
+
+  /* ===================== */
+  /* BOTTOM NAV CONTAINER  */
+  /* ===================== */
+  .nav-1d {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    padding-left: 20px;
+    padding-right: 20px;
+    padding-top: 16px;
+    background: rgba(242, 242, 246, 0.7);
+    -webkit-backdrop-filter: blur(30px);
+            backdrop-filter: blur(30px);
+    z-index: 1000;
+  }
+
+  /* Inner pill wrapper */
+  .nav-pill {
+    position: relative;
+    width: 100%;
+    max-width: calc(100vw - 40px);
+    height: 62px;
+    background-color: #fdfdfd;
+    border-radius: 31px;
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.12), 0 4px 12px rgba(0,0,0,0.10), inset 0 0 0 1px #ffffff;
+    /* margin-bottom JS orqali o'rnatiladi */
+  }
+
+  /* ===================== */
+  /* ACTIVE BACKGROUND     */
+  /* ===================== */
+  .active-bg {
+    position: absolute;
+    top: 4px;
+    height: 54px;
+    background-color: #f2f2f6;
+    border-radius: 27px;
+    transition: left 0.38s cubic-bezier(0.34, 1.26, 0.64, 1),
+                width 0.38s cubic-bezier(0.34, 1.26, 0.64, 1);
+    will-change: left, width;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ===================== */
+  /* MENU ITEMS            */
+  /* ===================== */
+  .nav-items {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  .nav-item {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 0;
+    pointer-events: auto;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  /* Spetsifikatsiya: gorizontal markaz = pill chapidan X% */
+  .nav-item[data-index="0"] { left: 11.5%;  }
+  .nav-item[data-index="1"] { left: 30.75%; }
+  .nav-item[data-index="2"] { left: 50%;    }
+  .nav-item[data-index="3"] { left: 69.25%; }
+  .nav-item[data-index="4"] { left: 88.5%;  }
+
+  /* Ikonka: yuqori markaziy nuqtasi = top:14px, horizontal center = left% */
+  .nav-icon {
+    position: absolute;
+    top: 14px;
+    left: 0;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+  }
+
+  .nav-icon svg {
+    display: block;
+    flex-shrink: 0;
+    transition: transform 0.25s cubic-bezier(0.34, 1.4, 0.64, 1);
+  }
+
+  /* Label: pastki markaziy nuqtasi = bottom:14px, horizontal center = left% */
+  .nav-label {
+    position: absolute;
+    bottom: 14px;
+    left: 0;
+    transform: translateX(-50%);
+    font-size: 9.5px;
+    font-weight: 400;
+    line-height: 1;
+    color: #18181e;
+    letter-spacing: -0.1px;
+    white-space: nowrap;
+    transition: color 0.22s ease;
+  }
+
+  /* Active rengi */
+  .nav-item.active .nav-label { color: #007df7; }
+  .nav-item.active .icon-main { fill: #007df7 !important; }
+
+  /* Active icon scale */
+  .nav-item.active .nav-icon svg { transform: scale(1.05); }
+
+  /* Press feedback */
+  .nav-item:active .nav-icon svg { transform: scale(0.9); }
+
+  /* ===================== */
+  /* SVG rang o'tishi      */
+  /* ===================== */
+  .nav-icon svg .icon-main {
+    transition: fill 0.22s ease;
+  }
+
+  /* ===================== */
+  /* PAGE TITLE HEADER     */
+  /* ===================== */
+  .page-title {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 900;
+    padding-top: calc(env(safe-area-inset-top, 20px) + 13px);
+    padding-bottom: 14px;
+    text-align: center;
+    pointer-events: none;
+
+    /* iOS Glassmorphism — doim aktiv */
+    background: rgba(242, 242, 246, 0.85);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+            backdrop-filter: saturate(180%) blur(20px);
+  }
+
+  .page-title h1 {
+    font-family: -apple-system, 'SF Pro Display', BlinkMacSystemFont, sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: #000000;
+    line-height: 1;
+    letter-spacing: -0.3px;
+  }
+
+  /* ===================== */
+  /* 2A1 KONTEYNER         */
+  /* ===================== */
+  .container-2a1 {
+    width: 100%;
+    height: 52px;
+    background-color: #ffffff;
+    border-radius: 24px;
+    position: relative;
+    display: none;
+    align-items: center;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    flex-shrink: 0;
+    transition: background-color 0.32s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .container-2a1.visible {
+    display: flex;
+  }
+  .container-2a1.pressed {
+    background-color: #d1d1d5;
+    transition: background-color 0s;
+  }
+  .container-2a1.pressed {
+    background-color: #d1d1d5;
+  }
+  .container-2a1-label {
+    position: absolute;
+    left: 20px;
+    font-family: -apple-system, 'SF Pro Text', BlinkMacSystemFont, sans-serif;
+    font-size: 18px;
+    font-weight: 400;
+    color: #000000;
+    white-space: nowrap;
+  }
+  .container-2a1-selected {
+    position: absolute;
+    right: 38px;
+    font-family: -apple-system, 'SF Pro Text', BlinkMacSystemFont, sans-serif;
+    font-size: 18px;
+    font-weight: 400;
+    color: #8c8c8f;
+    white-space: nowrap;
+    max-width: calc(100% - 120px);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-align: right;
+  }
+  .container-2a1-arrow {
+    position: absolute;
+    right: 20px;
+    width: 7px;
+    height: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .container-2a1-arrow svg path {
+    transition: fill 0.32s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .container-2a1.pressed .container-2a1-arrow svg path {
+    fill: #a4a4aa;
+    transition: fill 0s;
+  }
+
+  /* ===================== */
+  /* INSTRUMENT OVERLAY    */
+  /* ===================== */
+  .instrument-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: #f2f2f6;
+    z-index: 1400;
+    transform: translateX(100%);
+    transition: transform 0.32s cubic-bezier(0.4, 0, 0.2, 1);
+    will-change: transform;
+  }
+  .instrument-overlay.open {
+    transform: translateX(0%);
+  }
+
+  .instrument-back-btn {
+    position: fixed;
+    top: calc(env(safe-area-inset-top, 20px) + 0px);
+    left: 20px;
+    z-index: 1600;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background-color: #fbfbfb;
+    border: 1px solid #ffffff;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.12), 0 4px 12px rgba(0,0,0,0.10);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .instrument-header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 1500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding-top: calc(env(safe-area-inset-top, 20px) + 13px);
+    padding-bottom: 14px;
+    background: rgba(242, 242, 246, 0.85);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+            backdrop-filter: saturate(180%) blur(20px);
+  }
+
+  .instrument-header-title {
+    font-family: -apple-system, 'SF Pro Display', BlinkMacSystemFont, sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: #000000;
+    line-height: 1;
+    letter-spacing: -0.3px;
+    text-align: center;
+  }
+
+  .instrument-body {
+    position: absolute;
+    inset: 0;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-top: calc(env(safe-area-inset-top, 20px) + 70px);
+  }
+
+  /* ===================== */
+  /* 2A1X KONTEYNER        */
+  /* ===================== */
+  .container-2a1x {
+    position: fixed;
+    left: 20px;
+    right: 20px;
+    top: calc(env(safe-area-inset-top, 20px) + 64px);
+    height: 158px;
+    background-color: #ffffff;
+    border-radius: 24px;
+    z-index: 1450;
+    overflow: hidden;
+  }
+
+  .container-2a1x-row {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 52px;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    background-color: transparent;
+    transition: background-color 0.32s cubic-bezier(0.4, 0, 0.2, 1);
+    z-index: 1;
+  }
+  /* Pastida chiziq bor qatorlar: 52px + 1px chiziq = 53px bosilish maydoni */
+  .container-2a1x-row.row-has-divider-below {
+    height: 53px !important;
+  }
+  /* Ustida chiziq bor qatorlar (oxirgi): 1px chiziq + 52px = 53px bosilish maydoni */
+  .container-2a1x-row.row-has-divider-above {
+    height: 53px !important;
+  }
+  .container-2a1x-row.pressed {
+    background-color: #d1d1d5;
+    transition: background-color 0s;
+  }
+  /* Tanlangan qator — rang o'zgarishsiz (faqat checkmark) */
+  .container-2a1x-row.selected {
+    background-color: transparent;
+  }
+  .container-2a1x-divider {
+    position: absolute;
+    left: 20px;
+    right: 20px;
+    height: 1px;
+    background-color: #e8e8e9;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .container-2a1x-divider.hidden-div {
+    opacity: 0;
+  }
+  .container-2a1x-label {
+    position: absolute;
+    left: 20px;
+    top: 0;
+    height: 52px;
+    display: flex;
+    align-items: center;
+    font-family: -apple-system, 'SF Pro Text', BlinkMacSystemFont, sans-serif;
+    font-size: 18px;
+    font-weight: 400;
+    color: #000000;
+    white-space: nowrap;
+  }
+  .container-2a1x-check {
+    position: absolute;
+    right: 20px;
+    top: 0;
+    height: 52px;
+    width: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .container-2a1x-check.hidden {
+    display: none;
+  }
+
+  /* ===================== */
+  /* SECTION BODY KONTENT  */
+  /* ===================== */
+
+  /* section-body ichidagi barcha konteynerlar uchun umumiy padding-top:
+     container-2a1 endi normal flow da, shuning uchun padding shart emas */
+  .section-content {
+    padding-top: 0;
+    padding-bottom: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  /* ===================== */
+  /* FX KONTEYNER (toggle) */
+  /* ===================== */
+  .container-fx {
+    width: calc(100% - 210px);
+    margin-left: 105px;
+    height: 52px;
+    border-radius: 26px;
+    position: relative;
+    overflow: hidden;
+    flex-shrink: 0;
+    transition: background-color 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .container-fx.sell-mode {
+    background-color: #fe4549;
+  }
+  .container-fx.buy-mode {
+    background-color: #35c759;
+  }
+
+  /* FY — ichki siljuvchi konteyner */
+  .container-fy {
+    position: absolute;
+    top: 4px;
+    width: 60%;
+    height: 44px;
+    border-radius: 22px;
+    background-color: #ffffff;
+    transition: left 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    z-index: 1;
+  }
+  .container-fx.sell-mode .container-fy {
+    left: 4px;
+  }
+  .container-fx.buy-mode .container-fy {
+    left: calc(40% - 4px);
+  }
+
+  /* FY ichidagi yozuv */
+  .fy-label {
+    font-family: -apple-system, 'SF Pro Text', BlinkMacSystemFont, sans-serif;
+    font-size: 18px;
+    font-weight: 400;
+    pointer-events: none;
+    white-space: nowrap;
+    transition: color 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .container-fx.sell-mode .fy-label {
+    color: #fe4549;
+  }
+  .container-fx.buy-mode .fy-label {
+    color: #35c759;
+  }
+
+  /* ===================== */
+  /* 2B KONTEYNER          */
+  /* ===================== */
+  .container-2b {
+    width: 100%;
+    height: 264px;
+    background-color: #ffffff;
+    border-radius: 24px;
+    position: relative;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+
+  .container-2b-row {
+    position: relative;
+    height: 52px;
+    display: flex;
+    align-items: center;
+  }
+  .container-2b-label {
+    position: absolute;
+    left: 20px;
+    font-family: -apple-system, 'SF Pro Text', BlinkMacSystemFont, sans-serif;
+    font-size: 18px;
+    font-weight: 400;
+    color: #000000;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  .container-2b-input {
+    position: absolute;
+    right: 20px;
+    font-family: -apple-system, 'SF Pro Text', BlinkMacSystemFont, sans-serif;
+    font-size: 18px;
+    font-weight: 400;
+    color: #8c8c8f;
+    background: transparent;
+    border: none;
+    outline: none;
+    text-align: right;
+    width: calc(100% - 160px);
+    -webkit-appearance: none;
+    appearance: none;
+    caret-color: #2f6fd0;
+  }
+  .container-2b-input::placeholder {
+    color: #e1e1e2;
+  }
+  .container-2b-input.has-value {
+    color: #2f6fd0;
+  }
+  .container-2b-input.error::placeholder {
+    color: #fe4549;
+  }
+  /* Hisoblash tugmasi — nofaol holat */
+  .container-2d.disabled {
+    background-color: #bebebe;
+    pointer-events: none;
+  }
+  .container-2d.disabled:active { opacity: 1; }
+  /* Number input spinner (strelka) larni olib tashlash */
+  .container-2b-input::-webkit-outer-spin-button,
+  .container-2b-input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  .container-2b-input[type=number] {
+    -moz-appearance: textfield;
+    appearance: textfield;
+  }
+  /* Result qatorlar */
+  .container-2b-result {
+    position: absolute;
+    right: 20px;
+    font-family: -apple-system, 'SF Pro Text', BlinkMacSystemFont, sans-serif;
+    font-size: 18px;
+    font-weight: 400;
+    color: #8c8c8f;
+    white-space: nowrap;
+    max-width: calc(100% - 160px);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-align: right;
+    pointer-events: none;
+  }
+  .container-2b-result.red-value {
+    color: #fe4549;
+  }
+  .container-2b-result.green-value {
+    color: #35c759;
+  }
+  .container-2b-result.blue-value {
+    color: #2f6fd0;
+  }
+
+  .container-2b-divider {
+    position: absolute;
+    left: 20px;
+    right: 20px;
+    bottom: 0;
+    height: 1px;
+    background-color: #e8e8e9;
+    pointer-events: none;
+  }
+
+  /* ===================== */
+  /* 2D va 2E TUGMALAR     */
+  /* ===================== */
+  .btn-row {
+    display: flex;
+    gap: 20px;
+    flex-shrink: 0;
+  }
+  .container-2d {
+    flex: 1;
+    height: 52px;
+    border-radius: 24px;
+    background-color: #007AFF;
+    border: 1px solid #30c9fe;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: opacity 0.15s;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.12), 0 4px 12px rgba(0,0,0,0.10);
+  }
+  .container-2d:active { opacity: 0.75; }
+  .container-2d span {
+    font-family: -apple-system, 'SF Pro Text', BlinkMacSystemFont, sans-serif;
+    font-size: 18px;
+    font-weight: 400;
+    color: #85ffff;
+  }
+  .container-2e {
+    flex: 1;
+    height: 52px;
+    border-radius: 24px;
+    background-color: #fbfbfb;
+    border: 1px solid #ffffff;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.12), 0 4px 12px rgba(0,0,0,0.10);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: opacity 0.15s;
+  }
+  .container-2e:active { opacity: 0.75; }
+  .container-2e span {
+    font-family: -apple-system, 'SF Pro Text', BlinkMacSystemFont, sans-serif;
+    font-size: 18px;
+    font-weight: 400;
+    color: #FF3B30;
+  }
+
+  /* 4 qatorli konteyner (Marja, Marja bo'yicha lot, Kredit yelkasi) */
+  .container-2e4 {
+    width: 100%;
+    height: 211px; /* 4×52px + 3×1px chiziq */
+    background-color: #ffffff;
+    border-radius: 24px;
+    position: relative;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+
+  /* PDF konteyner */
+  .container-pdf {
+    width: 400px;
+    max-width: 100%;
+    height: 52px;
+    border-radius: 24px;
+    background-color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: opacity 0.15s;
+  }
+  .container-pdf:active { opacity: 0.7; }
+  .container-pdf span {
+    font-family: -apple-system, 'SF Pro Text', BlinkMacSystemFont, sans-serif;
+    font-size: 18px;
+    font-weight: 400;
+    color: #000000;
+  }
+  #pdfWrap {
+    display: none;
+    align-items: center;
+    justify-content: center;
+  }
+  #pdfWrap.visible {
+    display: flex;
+  }
+  .container-2b-results-wrap {
+    width: 100%;
+    background-color: #ffffff;
+    border-radius: 24px;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+
+  /* ===================== */
+  /* PROFILE OVERLAY       */
+  /* ===================== */
+  .profile-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: #f2f2f6;
+    z-index: 1050;
+    display: flex;
+    flex-direction: column;
+    transform: translateX(100%);
+    transition: transform 0.32s cubic-bezier(0.4, 0, 0.2, 1);
+    will-change: transform;
+  }
+  .profile-overlay.open {
+    transform: translateX(0%);
+  }
+
+  .profile-header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 1060;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding-top: calc(env(safe-area-inset-top, 20px) + 13px);
+    padding-bottom: 14px;
+    background: rgba(242, 242, 246, 0.85);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+            backdrop-filter: saturate(180%) blur(20px);
+  }
+
+  .profile-header-title {
+    font-family: -apple-system, 'SF Pro Display', BlinkMacSystemFont, sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: #000000;
+    line-height: 1;
+    letter-spacing: -0.3px;
+    text-align: center;
+  }
+
+  .profile-back-btn {
+    position: fixed;
+    top: calc(env(safe-area-inset-top, 20px) + 0px);
+    left: 20px;
+    z-index: 1070;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background-color: #fbfbfb;
+    border: 1px solid #ffffff;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.12), 0 4px 12px rgba(0,0,0,0.10);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .profile-body {
+    flex: 1;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-top: calc(env(safe-area-inset-top, 20px) + 13px + 18px + 14px + 26px);
+    padding-bottom: calc(60px + env(safe-area-inset-bottom) + 12px + 20px);
+    padding-left: 20px;
+    padding-right: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .profile-avatar-circle {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    background-color: #c5f1b6;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: -1px;
+  }
+
+  .profile-avatar-circle span {
+    font-family: 'Calibri', 'Trebuchet MS', sans-serif;
+    font-size: 50px;
+    font-weight: 700;
+    color: #ffffff;
+    line-height: 1;
+    user-select: none;
+  }
+
+  .profile-user-name {
+    margin-top: 12px;
+    font-family: -apple-system, 'SF Pro Display', BlinkMacSystemFont, sans-serif;
+    font-size: 28px;
+    font-weight: 700;
+    color: #000000;
+    text-align: center;
+    line-height: 1.2;
+  }
+
+  .profile-user-role {
+    margin-top: -2px;
+    font-family: -apple-system, 'SF Pro Text', BlinkMacSystemFont, sans-serif;
+    font-size: 18px;
+    font-weight: 400;
+    color: #919195;
+    text-align: center;
+  }
+
+  /* 1A3 KONTEYNER */
+  .container-1a3 {
+    width: calc(100% - 0px);
+    height: 211px;
+    background-color: #ffffff;
+    border-radius: 24px;
+    position: relative;
+    overflow: hidden;
+    margin-top: 19px;
+    flex-shrink: 0;
+  }
+
+  .container-1a3-row {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 52px;
+    display: flex;
+    align-items: center;
+  }
+
+  .container-1a3-divider {
+    position: absolute;
+    left: 20px;
+    right: 20px;
+    height: 1px;
+    background-color: #e8e8e9;
+    pointer-events: none;
+  }
+
+  .container-1a3-label {
+    position: absolute;
+    left: 20px;
+    font-family: -apple-system, 'SF Pro Text', BlinkMacSystemFont, sans-serif;
+    font-size: 18px;
+    font-weight: 400;
+    color: #000000;
+    white-space: nowrap;
+  }
+
+  .container-1a3-value {
+    position: absolute;
+    right: 20px;
+    font-family: -apple-system, 'SF Pro Text', BlinkMacSystemFont, sans-serif;
+    font-size: 18px;
+    font-weight: 400;
+    color: #919195;
+    white-space: nowrap;
+    text-align: right;
+  }
+</style>
+</head>
+<body>
+
+<!-- PAGE TITLE -->
+<div class="page-title">
+  <h1 id="pageTitle">Profil</h1>
+</div>
+
+<div class="page-content">
+
+  <!-- PROFIL PANELI -->
+  <div class="page-panel active" id="panel-0">
+    <div class="container-1a" id="container1a" onclick="onContainer1aClick()">
+      <div class="avatar-circle">
+        <span id="avatarChar">?</span>
+      </div>
+      <div class="user-name" id="userName">Foydalanuvchi</div>
+      <div class="user-sub"  id="userSub">Kiring va to'liq foydalaning</div>
+      <span class="container-1a-arrow" id="container1aArrow">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 7 12" width="7" height="12">
+          <path fill="#c5c5c7" d="M1.72.29l5,5a1,1,0,0,1,0,1.42l-5,5a1,1,0,0,1-1.43,0,1,1,0,0,1,0-1.43L4.57,6,.29,1.72A1,1,0,0,1,.29.29,1,1,0,0,1,1.72.29Z"/>
+        </svg>
+      </span>
+    </div>
+  </div>
+
+  <!-- KALKULYATOR PANELI -->
+  <div class="page-panel" id="panel-1">
+
+    <!-- 2A KONTEYNER -->
+    <div class="container-2a" id="container2a">
+
+      <!-- 1-qator: SL/TP (xavf %) | top:0, h:52+1=53px -->
+      <div class="container-2a-row row-has-divider-below" id="row-0" data-row="0" style="top:0;" onclick="openSection(0)">
+        <span class="container-2a-row-label" style="position:absolute;top:0;height:52px;display:flex;align-items:center;left:20px;">SL/TP (xavf %)</span>
+        <span class="container-2a-row-arrow" style="position:absolute;top:0;height:52px;display:flex;align-items:center;right:20px;">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 7 12" width="7" height="12"><path fill="#c5c5c7" d="M1.72.29l5,5a1,1,0,0,1,0,1.42l-5,5a1,1,0,0,1-1.43,0,1,1,0,0,1,0-1.43L4.57,6,.29,1.72A1,1,0,0,1,.29.29,1,1,0,0,1,1.72.29Z"/></svg>
+        </span>
+      </div>
+      <!-- Chiziq 1: top:52 -->
+      <div class="container-2a-divider" id="div-1" style="top:52px;"></div>
+
+      <!-- 2-qator: SL/TP (xavf $) | top:53, h:52+1=53px -->
+      <div class="container-2a-row row-has-divider-below" id="row-1" data-row="1" style="top:53px;" onclick="openSection(1)">
+        <span class="container-2a-row-label" style="position:absolute;top:0;height:52px;display:flex;align-items:center;left:20px;">SL/TP (xavf $)</span>
+        <span class="container-2a-row-arrow" style="position:absolute;top:0;height:52px;display:flex;align-items:center;right:20px;">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 7 12" width="7" height="12"><path fill="#c5c5c7" d="M1.72.29l5,5a1,1,0,0,1,0,1.42l-5,5a1,1,0,0,1-1.43,0,1,1,0,0,1,0-1.43L4.57,6,.29,1.72A1,1,0,0,1,.29.29,1,1,0,0,1,1.72.29Z"/></svg>
+        </span>
+      </div>
+      <!-- Chiziq 2: top:105 -->
+      <div class="container-2a-divider" id="div-2" style="top:105px;"></div>
+
+      <!-- 3-qator: Lot (xavf %) | top:106, h:52+1=53px -->
+      <div class="container-2a-row row-has-divider-below" id="row-2" data-row="2" style="top:106px;" onclick="openSection(2)">
+        <span class="container-2a-row-label" style="position:absolute;top:0;height:52px;display:flex;align-items:center;left:20px;">Lot (xavf %)</span>
+        <span class="container-2a-row-arrow" style="position:absolute;top:0;height:52px;display:flex;align-items:center;right:20px;">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 7 12" width="7" height="12"><path fill="#c5c5c7" d="M1.72.29l5,5a1,1,0,0,1,0,1.42l-5,5a1,1,0,0,1-1.43,0,1,1,0,0,1,0-1.43L4.57,6,.29,1.72A1,1,0,0,1,.29.29,1,1,0,0,1,1.72.29Z"/></svg>
+        </span>
+      </div>
+      <!-- Chiziq 3: top:158 -->
+      <div class="container-2a-divider" id="div-3" style="top:158px;"></div>
+
+      <!-- 4-qator: Lot (xavf $) | top:159, h:52+1=53px -->
+      <div class="container-2a-row row-has-divider-below" id="row-3" data-row="3" style="top:159px;" onclick="openSection(3)">
+        <span class="container-2a-row-label" style="position:absolute;top:0;height:52px;display:flex;align-items:center;left:20px;">Lot (xavf $)</span>
+        <span class="container-2a-row-arrow" style="position:absolute;top:0;height:52px;display:flex;align-items:center;right:20px;">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 7 12" width="7" height="12"><path fill="#c5c5c7" d="M1.72.29l5,5a1,1,0,0,1,0,1.42l-5,5a1,1,0,0,1-1.43,0,1,1,0,0,1,0-1.43L4.57,6,.29,1.72A1,1,0,0,1,.29.29,1,1,0,0,1,1.72.29Z"/></svg>
+        </span>
+      </div>
+      <!-- Chiziq 4: top:211 -->
+      <div class="container-2a-divider" id="div-4" style="top:211px;"></div>
+
+      <!-- 5-qator: Foyda/zarar | top:212, h:52+1=53px -->
+      <div class="container-2a-row row-has-divider-below" id="row-4" data-row="4" style="top:212px;" onclick="openSection(4)">
+        <span class="container-2a-row-label" style="position:absolute;top:0;height:52px;display:flex;align-items:center;left:20px;">Foyda/zarar</span>
+        <span class="container-2a-row-arrow" style="position:absolute;top:0;height:52px;display:flex;align-items:center;right:20px;">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 7 12" width="7" height="12"><path fill="#c5c5c7" d="M1.72.29l5,5a1,1,0,0,1,0,1.42l-5,5a1,1,0,0,1-1.43,0,1,1,0,0,1,0-1.43L4.57,6,.29,1.72A1,1,0,0,1,.29.29,1,1,0,0,1,1.72.29Z"/></svg>
+        </span>
+      </div>
+      <!-- Chiziq 5: top:264 -->
+      <div class="container-2a-divider" id="div-5" style="top:264px;"></div>
+
+      <!-- 6-qator: Marja | top:265, h:52+1=53px -->
+      <div class="container-2a-row row-has-divider-below" id="row-5" data-row="5" style="top:265px;" onclick="openSection(5)">
+        <span class="container-2a-row-label" style="position:absolute;top:0;height:52px;display:flex;align-items:center;left:20px;">Marja</span>
+        <span class="container-2a-row-arrow" style="position:absolute;top:0;height:52px;display:flex;align-items:center;right:20px;">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 7 12" width="7" height="12"><path fill="#c5c5c7" d="M1.72.29l5,5a1,1,0,0,1,0,1.42l-5,5a1,1,0,0,1-1.43,0,1,1,0,0,1,0-1.43L4.57,6,.29,1.72A1,1,0,0,1,.29.29,1,1,0,0,1,1.72.29Z"/></svg>
+        </span>
+      </div>
+      <!-- Chiziq 6: top:317 -->
+      <div class="container-2a-divider" id="div-6" style="top:317px;"></div>
+
+      <!-- 7-qator: Marja bo'yicha lot | top:318, h:52+1=53px -->
+      <div class="container-2a-row row-has-divider-below" id="row-6" data-row="6" style="top:318px;" onclick="openSection(6)">
+        <span class="container-2a-row-label" style="position:absolute;top:0;height:52px;display:flex;align-items:center;left:20px;">Marja bo'yicha lot</span>
+        <span class="container-2a-row-arrow" style="position:absolute;top:0;height:52px;display:flex;align-items:center;right:20px;">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 7 12" width="7" height="12"><path fill="#c5c5c7" d="M1.72.29l5,5a1,1,0,0,1,0,1.42l-5,5a1,1,0,0,1-1.43,0,1,1,0,0,1,0-1.43L4.57,6,.29,1.72A1,1,0,0,1,.29.29,1,1,0,0,1,1.72.29Z"/></svg>
+        </span>
+      </div>
+      <!-- Chiziq 7: top:370 -->
+      <div class="container-2a-divider" id="div-7" style="top:370px;"></div>
+
+      <!-- 8-qator: Kredit yelkasi | top:370 (ustidagi chiziq ichida), h:53px -->
+      <div class="container-2a-row row-has-divider-above" id="row-7" data-row="7" onclick="openSection(7)">
+        <span class="container-2a-row-label" style="position:absolute;bottom:0;height:52px;display:flex;align-items:center;left:20px;">Kredit yelkasi</span>
+        <span class="container-2a-row-arrow" style="position:absolute;bottom:0;height:52px;display:flex;align-items:center;right:20px;">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 7 12" width="7" height="12"><path fill="#c5c5c7" d="M1.72.29l5,5a1,1,0,0,1,0,1.42l-5,5a1,1,0,0,1-1.43,0,1,1,0,0,1,0-1.43L4.57,6,.29,1.72A1,1,0,0,1,.29.29,1,1,0,0,1,1.72.29Z"/></svg>
+        </span>
+      </div>
+
+    </div>
+    <!-- /2A KONTEYNER -->
+
+  </div>
+
+</div><!-- /page-content -->
+
+<!-- ===================== -->
+<!-- BO'LIM OVERLAY        -->
+<!-- ===================== -->
+<div class="section-overlay" id="sectionOverlay">
+
+  <!-- Fiksatsiya qilingan sarlavha -->
+  <div class="section-header">
+    <span class="section-header-title" id="sectionTitle"></span>
+  </div>
+
+  <!-- Scroll bo'lgan mazmun maydoni -->
+  <div class="section-body" id="sectionBody">
+    <div class="section-content" id="sectionContent">
+      <!-- Kontent JS orqali render qilinadi -->
+    </div>
+  </div>
+
+  <!-- 2A1 KONTEYNER — faqat SL/TP (xavf %) bo'limida ko'rinadi -->
+  <div class="container-2a1" id="container2a1" onclick="openInstrumentPage()">
+    <span class="container-2a1-label">Instrument</span>
+    <span class="container-2a1-selected" id="instrumentSelectedName">XAUUSD</span>
+    <span class="container-2a1-arrow">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 7 12" width="7" height="12">
+        <path fill="#c5c5c7" d="M1.72.29l5,5a1,1,0,0,1,0,1.42l-5,5a1,1,0,0,1-1.43,0,1,1,0,0,1,0-1.43L4.57,6,.29,1.72A1,1,0,0,1,.29.29,1,1,0,0,1,1.72.29Z"/>
+      </svg>
+    </span>
+  </div>
+
+</div>
+
+<!-- BO'LIM OVERLAY ORTGA TUGMASI (overlay tashqarisida — haqiqiy fixed pozitsiya) -->
+<div class="section-back-btn" id="sectionBackBtn" onclick="closeSection()">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 11 19" width="11" height="19" style="margin-right:3px;">
+    <path fill="#18181e" d="M10.62,16.84a1.24,1.24,0,0,1,.38.89,1.27,1.27,0,0,1-.38.9,1.32,1.32,0,0,1-1.83,0L.38,10.4a1.26,1.26,0,0,1,0-1.8L8.79.37A1.32,1.32,0,0,1,9.71,0a1.28,1.28,0,0,1,.91.37,1.24,1.24,0,0,1,0,1.79L3.12,9.5Z"/>
+  </svg>
+</div>
+
+<!-- ===================== -->
+<!-- INSTRUMENT OVERLAY    -->
+<!-- ===================== -->
+<div class="instrument-overlay" id="instrumentOverlay">
+
+  <!-- Fiksatsiya qilingan sarlavha -->
+  <div class="instrument-header">
+    <span class="instrument-header-title">Instrument</span>
+  </div>
+
+  <!-- Scroll bo'lgan mazmun maydoni -->
+  <div class="instrument-body"></div>
+
+  <!-- 2A1X KONTEYNER -->
+  <div class="container-2a1x" id="container2a1x">
+
+    <!-- 1-qator: XAUUSD | top:0, h:52+1=53px -->
+    <div class="container-2a1x-row row-has-divider-below" data-row="0" style="top:0;" onclick="selectInstrument('XAUUSD',this)">
+      <span class="container-2a1x-label">XAUUSD</span>
+      <span class="container-2a1x-check" id="check-XAUUSD">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 15 14" width="15" height="14">
+          <path fill="#0389ff" d="M15,.93a1,1,0,0,1-.15.51L6.75,13.57a1,1,0,0,1-.84.43h-.1a1,1,0,0,1-.65-.33L.22,8A.92.92,0,0,1,.35,6.63a1,1,0,0,1,1.35.12l4.12,4.78L13.24.42A1,1,0,0,1,14.56.15.92.92,0,0,1,15,.93Z"/>
+        </svg>
+      </span>
+    </div>
+    <!-- Chiziq 1: top:52 -->
+    <div class="container-2a1x-divider" id="div-i1" style="top:52px;"></div>
+
+    <!-- 2-qator: EURUSD | top:53, h:52+1=53px -->
+    <div class="container-2a1x-row row-has-divider-below" data-row="1" style="top:53px;" onclick="selectInstrument('EURUSD',this)">
+      <span class="container-2a1x-label">EURUSD</span>
+      <span class="container-2a1x-check hidden" id="check-EURUSD">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 15 14" width="15" height="14">
+          <path fill="#0389ff" d="M15,.93a1,1,0,0,1-.15.51L6.75,13.57a1,1,0,0,1-.84.43h-.1a1,1,0,0,1-.65-.33L.22,8A.92.92,0,0,1,.35,6.63a1,1,0,0,1,1.35.12l4.12,4.78L13.24.42A1,1,0,0,1,14.56.15.92.92,0,0,1,15,.93Z"/>
+        </svg>
+      </span>
+    </div>
+    <!-- Chiziq 2: top:105 -->
+    <div class="container-2a1x-divider" id="div-i2" style="top:105px;"></div>
+
+    <!-- 3-qator: BTCUSD | top:105 (ustidagi chiziq ichida), h:53px (oxirgi qator) -->
+    <div class="container-2a1x-row row-has-divider-above" data-row="2" style="top:105px;" onclick="selectInstrument('BTCUSD',this)">
+      <span class="container-2a1x-label" style="top:auto;bottom:0;height:52px;">BTCUSD</span>
+      <span class="container-2a1x-check hidden" id="check-BTCUSD" style="top:auto;bottom:0;height:52px;">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 15 14" width="15" height="14">
+          <path fill="#0389ff" d="M15,.93a1,1,0,0,1-.15.51L6.75,13.57a1,1,0,0,1-.84.43h-.1a1,1,0,0,1-.65-.33L.22,8A.92.92,0,0,1,.35,6.63a1,1,0,0,1,1.35.12l4.12,4.78L13.24.42A1,1,0,0,1,14.56.15.92.92,0,0,1,15,.93Z"/>
+        </svg>
+      </span>
+    </div>
+
+  </div>
+  <!-- /2A1X KONTEYNER -->
+
+</div>
+<!-- /INSTRUMENT OVERLAY -->
+
+<!-- INSTRUMENT OVERLAY ORTGA TUGMASI (overlay tashqarisida — haqiqiy fixed pozitsiya) -->
+<div class="instrument-back-btn" id="instrumentBackBtn" onclick="closeInstrumentPage()">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 11 19" width="11" height="19" style="margin-right:3px;">
+    <path fill="#18181e" d="M10.62,16.84a1.24,1.24,0,0,1,.38.89,1.27,1.27,0,0,1-.38.9,1.32,1.32,0,0,1-1.83,0L.38,10.4a1.26,1.26,0,0,1,0-1.8L8.79.37A1.32,1.32,0,0,1,9.71,0a1.28,1.28,0,0,1,.91.37,1.24,1.24,0,0,1,0,1.79L3.12,9.5Z"/>
+  </svg>
+</div>
+
+  <!-- TARIX PANELI -->
+  <div class="page-panel" id="panel-2"></div>
+
+  <!-- SAVDO JURNALI PANELI -->
+  <div class="page-panel" id="panel-3"></div>
+
+  <!-- KO'PROQ PANELI -->
+  <div class="page-panel" id="panel-4"></div>
+
+</div><!-- /page-content -->
+
+<!-- BOTTOM NAV -->
+<nav class="nav-1d" role="navigation" aria-label="Asosiy menyu">
+  <div class="nav-pill" id="navPill">
+
+    <!-- Sliding active background -->
+    <div class="active-bg" id="activeBg"></div>
+
+    <div class="nav-items">
+
+      <!-- Profil -->
+      <div class="nav-item active" data-index="0" data-label="Profil" onclick="setActive(this)" role="button" tabindex="0" aria-label="Profil">
+        <div class="nav-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 20" width="20" height="20">
+            <path class="icon-main" fill="#18181e" d="M8,0a5,5,0,1,0,5,5A5,5,0,0,0,8,0ZM8,8a3,3,0,1,1,3-3A3,3,0,0,1,8,8Z"/>
+            <path class="icon-main" fill="#18181e" d="M16,17v2a1,1,0,1,1-2,0V17a3,3,0,0,0-3-3H5a3,3,0,0,0-3,3v2a1,1,0,1,1-2,0V17a4.94,4.94,0,0,1,1-3,5.26,5.26,0,0,1,1-1,4.94,4.94,0,0,1,3-1h6a4.94,4.94,0,0,1,3,1,5.26,5.26,0,0,1,1,1A4.94,4.94,0,0,1,16,17Z"/>
+          </svg>
+        </div>
+        <span class="nav-label">Profil</span>
+      </div>
+
+      <!-- Kalkulyator -->
+      <div class="nav-item" data-index="1" data-label="Kalkulyator" onclick="setActive(this)" role="button" tabindex="0" aria-label="Kalkulyator">
+        <div class="nav-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 20" width="16" height="20">
+            <path class="icon-main" fill="#18181e" d="M12,0H4A4,4,0,0,0,0,4V16a4,4,0,0,0,4,4h8a4,4,0,0,0,4-4V4A4,4,0,0,0,12,0Zm2,16a2,2,0,0,1-2,2H4a2,2,0,0,1-2-2V4A2,2,0,0,1,4,2h8a2,2,0,0,1,2,2Z"/>
+            <path class="icon-main" fill="#18181e" d="M12.33,5.17A.82.82,0,0,1,11.5,6H4.83a.83.83,0,0,1-.59-1.42.84.84,0,0,1,.59-.25H11.5A.84.84,0,0,1,12.33,5.17Z"/>
+            <circle class="icon-main" fill="#18181e" cx="4.83" cy="8.5" r="0.83"/>
+            <circle class="icon-main" fill="#18181e" cx="8.17" cy="8.5" r="0.83"/>
+            <circle class="icon-main" fill="#18181e" cx="11.5" cy="8.5" r="0.83"/>
+            <circle class="icon-main" fill="#18181e" cx="4.83" cy="11.83" r="0.83"/>
+            <circle class="icon-main" fill="#18181e" cx="8.17" cy="11.83" r="0.83"/>
+            <path class="icon-main" fill="#18181e" d="M12.33,11.83v3.34a.83.83,0,1,1-1.66,0V11.83a.83.83,0,1,1,1.66,0Z"/>
+            <circle class="icon-main" fill="#18181e" cx="4.83" cy="15.17" r="0.83"/>
+            <circle class="icon-main" fill="#18181e" cx="8.17" cy="15.17" r="0.83"/>
+          </svg>
+        </div>
+        <span class="nav-label">Kalkulyator</span>
+      </div>
+
+      <!-- Tarix -->
+      <div class="nav-item" data-index="2" data-label="Tarix" onclick="setActive(this)" role="button" tabindex="0" aria-label="Tarix">
+        <div class="nav-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" width="20" height="20">
+            <path class="icon-main" fill="#18181e" d="M10,0A10,10,0,1,0,20,10,10,10,0,0,0,10,0Zm0,18a8,8,0,1,1,8-8A8,8,0,0,1,10,18Z"/>
+            <path class="icon-main" fill="#18181e" d="M15.25,12.87a1,1,0,0,1-1.36.36l-4.33-2.5a1,1,0,0,1-.48-.68,1.36,1.36,0,0,1,0-.2v-5a1,1,0,0,1,2,0V9.29l3.83,2.21A1,1,0,0,1,15.25,12.87Z"/>
+          </svg>
+        </div>
+        <span class="nav-label">Tarix</span>
+      </div>
+
+      <!-- Savdo jurnali -->
+      <div class="nav-item" data-index="3" data-label="Savdo jurnali" onclick="setActive(this)" role="button" tabindex="0" aria-label="Savdo jurnali">
+        <div class="nav-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 18" width="20" height="18">
+            <path class="icon-main" fill="#18181e" d="M18,0H13a3.92,3.92,0,0,0-2.09.59,4,4,0,0,0-.91.77A4,4,0,0,0,9.09.59,3.92,3.92,0,0,0,7,0H2A2,2,0,0,0,0,2V12.67a2,2,0,0,0,2,2H7a2,2,0,0,1,2,2,4.48,4.48,0,0,0,.05.64l.06.15.08.12h0a.31.31,0,0,0,.09.11,1.2,1.2,0,0,0,.21.17,1.17,1.17,0,0,0,.26.1l.11,0h.26l.11,0a.89.89,0,0,0,.47-.27.31.31,0,0,0,.09-.11h0l.08-.12.06-.15a4.48,4.48,0,0,0,.05-.64,2,2,0,0,1,2-2h5a2,2,0,0,0,2-2V2A2,2,0,0,0,18,0ZM9,13.2a3.83,3.83,0,0,0-1-.41,4.09,4.09,0,0,0-1-.12H2V2H7A2,2,0,0,1,9,4Zm9-.53H13a4.09,4.09,0,0,0-1,.12,3.83,3.83,0,0,0-1,.41V4a2,2,0,0,1,2-2h5Z"/>
+          </svg>
+        </div>
+        <span class="nav-label">Savdo jurnali</span>
+      </div>
+
+      <!-- Ko'proq -->
+      <div class="nav-item" data-index="4" data-label="Ko'proq" onclick="setActive(this)" role="button" tabindex="0" aria-label="Ko'proq">
+        <div class="nav-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 16" width="20" height="16">
+            <rect class="icon-main" fill="#18181e" width="20" height="2" rx="1"/>
+            <rect class="icon-main" fill="#18181e" y="7" width="20" height="2" rx="1"/>
+            <rect class="icon-main" fill="#18181e" y="14" width="20" height="2" rx="1"/>
+          </svg>
+        </div>
+        <span class="nav-label">Ko'proq</span>
+      </div>
+
+    </div>
+  </div>
+</nav>
+
+<!-- ===================== -->
+<!-- PROFILE OVERLAY       -->
+<!-- ===================== -->
+<div class="profile-overlay" id="profileOverlay">
+
+  <!-- Sarlavha (fiksatsiya) -->
+  <div class="profile-header">
+    <span class="profile-header-title">Hisob ma'lumotlari</span>
+  </div>
+
+  <!-- Scroll maydoni -->
+  <div class="profile-body" id="profileBody">
+
+    <!-- Profil aylana -->
+    <div class="profile-avatar-circle">
+      <span id="profileAvatarChar">A</span>
+    </div>
+
+    <!-- Ism -->
+    <div class="profile-user-name" id="profileUserName">Admin</div>
+
+    <!-- Rol -->
+    <div class="profile-user-role" id="profileUserRole">Administrator</div>
+
+    <!-- 1A3 KONTEYNER -->
+    <div class="container-1a3" id="container1a3">
+
+      <!-- Chiziq 1: top:52px -->
+      <div class="container-1a3-divider" style="top:52px;"></div>
+      <!-- Chiziq 2: top:105px -->
+      <div class="container-1a3-divider" style="top:105px;"></div>
+      <!-- Chiziq 3: top:158px -->
+      <div class="container-1a3-divider" style="top:158px;"></div>
+
+      <!-- 1-qator: Ro'yxatdan o'tgan sana -->
+      <div class="container-1a3-row" style="top:0;">
+        <span class="container-1a3-label">Ro'yxatdan o'tgan sana</span>
+        <span class="container-1a3-value" id="profileRegDate">—</span>
+      </div>
+
+      <!-- 2-qator: Ro'yxatdan o'tgan vaqt -->
+      <div class="container-1a3-row" style="top:53px;">
+        <span class="container-1a3-label">Ro'yxatdan o'tgan vaqt</span>
+        <span class="container-1a3-value" id="profileRegTime">—</span>
+      </div>
+
+      <!-- 3-qator: Obuna -->
+      <div class="container-1a3-row" style="top:106px;">
+        <span class="container-1a3-label">Obuna</span>
+        <span class="container-1a3-value" id="profileSubType">—</span>
+      </div>
+
+      <!-- 4-qator: Obuna amal qilish muddati -->
+      <div class="container-1a3-row" style="top:159px;">
+        <span class="container-1a3-label">Obuna amal qilish muddati</span>
+        <span class="container-1a3-value" id="profileSubExpiry">—</span>
+      </div>
+
+    </div>
+    <!-- /1A3 KONTEYNER -->
+
+  </div>
+  <!-- /profile-body -->
+
+</div>
+<!-- /PROFILE OVERLAY -->
+
+<!-- PROFILE OVERLAY ORTGA TUGMASI (overlay tashqarisida — haqiqiy fixed pozitsiya) -->
+<div class="profile-back-btn" id="profileBackBtn" onclick="closeProfileOverlay()">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 11 19" width="11" height="19" style="margin-right:3px;">
+    <path fill="#18181e" d="M10.62,16.84a1.24,1.24,0,0,1,.38.89,1.27,1.27,0,0,1-.38.9,1.32,1.32,0,0,1-1.83,0L.38,10.4a1.26,1.26,0,0,1,0-1.8L8.79.37A1.32,1.32,0,0,1,9.71,0a1.28,1.28,0,0,1,.91.37,1.24,1.24,0,0,1,0,1.79L3.12,9.5Z"/>
+  </svg>
+</div>
+
+<!-- ===================== -->
+<!-- LOGIN OVERLAY         -->
+<!-- ===================== -->
+<div class="login-overlay" id="loginOverlay">
+
+  <!-- Sarlavha (fiksatsiya) -->
+  <div class="login-header">
+    <span class="login-header-title">Tizimga kirish</span>
+  </div>
+
+  <!-- Scroll maydoni -->
+  <div class="login-body" id="loginBody">
+
+    <!-- 1A1 KONTEYNER -->
+    <div class="container-1a1" id="container1a1">
+
+      <!-- Chiziq 1: top:52px -->
+      <div class="container-1a1-divider" style="top:52px;"></div>
+      <!-- Chiziq 2: top:105px -->
+      <div class="container-1a1-divider" style="top:105px;"></div>
+
+      <!-- 1-qator: Login -->
+      <div class="login-row" style="top:0;">
+        <span class="login-row-label">Login</span>
+        <input
+          class="login-row-input"
+          id="loginInput"
+          type="text"
+          placeholder="loginni kiriting"
+          autocomplete="username"
+          oninput="onLoginInput(this)"
+        />
+      </div>
+
+      <!-- 2-qator: Parol -->
+      <div class="login-row" style="top:53px;">
+        <span class="login-row-label">Parol</span>
+        <input
+          class="login-row-input"
+          id="passwordInput"
+          type="password"
+          placeholder="parolni kiriting"
+          autocomplete="current-password"
+          oninput="onLoginInput(this)"
+        />
+      </div>
+
+      <!-- 3-qator: Parolni saqlash -->
+      <div class="login-row" style="top:106px;">
+        <span class="login-row-label">Parolni saqlash</span>
+        <div class="login-toggle-track" id="savePasswordToggle" onclick="toggleSavePassword()">
+          <div class="login-toggle-thumb"></div>
+        </div>
+      </div>
+
+    </div>
+    <!-- /1A1 KONTEYNER -->
+
+    <!-- Xato xabari -->
+    <div class="login-error-msg" id="loginErrorMsg">Login yoki parol noto'g'ri</div>
+
+  </div>
+  <!-- /login-body -->
+
+</div>
+<!-- /LOGIN OVERLAY -->
+
+<!-- LOGIN OVERLAY TUGMALARI (overlay tashqarisida — haqiqiy fixed pozitsiya) -->
+<div class="login-back-btn" id="loginBackBtn" onclick="closeLoginOverlay()">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 11 19" width="11" height="19" style="margin-right:3px;">
+    <path fill="#18181e" d="M10.62,16.84a1.24,1.24,0,0,1,.38.89,1.27,1.27,0,0,1-.38.9,1.32,1.32,0,0,1-1.83,0L.38,10.4a1.26,1.26,0,0,1,0-1.8L8.79.37A1.32,1.32,0,0,1,9.71,0a1.28,1.28,0,0,1,.91.37,1.24,1.24,0,0,1,0,1.79L3.12,9.5Z"/>
+  </svg>
+</div>
+<div class="login-btn-1a2" id="loginBtn1a2" onclick="doLogin()">
+  <span>Kirish</span>
+</div>
+
+<script>
+  // =====================
+  // BO'LIM NOMLARI
+  // =====================
+  const SECTION_NAMES = [
+    'SL/TP (xavf %)',
+    'SL/TP (xavf $)',
+    'Lot (xavf %)',
+    'Lot (xavf $)',
+    'Foyda/zarar',
+    'Marja',
+    "Marja bo\u2019yicha lot",
+    'Kredit yelkasi'
+  ];
+
+  const sectionOverlay        = document.getElementById('sectionOverlay');
+  const sectionTitle          = document.getElementById('sectionTitle');
+  const sectionContent        = document.getElementById('sectionContent');
+  const container2a1          = document.getElementById('container2a1');
+  const instrumentSelectedName = document.getElementById('instrumentSelectedName');
+  const instrumentOverlay     = document.getElementById('instrumentOverlay');
+
+  let selectedInstrument = 'XAUUSD';
+  let currentSectionIndex = -1;
+
+  // =====================
+  // INSTRUMENT: pip size
+  // =====================
+  const INSTRUMENT_PIPS = {
+    'XAUUSD': { pipSize: 0.01,   contractSize: 100,    tpSlDecimals: 3 },
+    'EURUSD': { pipSize: 0.0001, contractSize: 100000, tpSlDecimals: 5 },
+    'BTCUSD': { pipSize: 1,      contractSize: 1,      tpSlDecimals: 2 },
+  };
+
+  function getPipValue(instrument, lotSize, accountCurrency) {
+    const cfg = INSTRUMENT_PIPS[instrument] || { pipSize: 0.0001, contractSize: 100000 };
+    // Pip value per lot (USD)
+    return cfg.pipSize * cfg.contractSize * lotSize;
+  }
+
+  // =====================
+  // SECTION CONTENT
+  // =====================
+
+  // Bo'limlar 0-7 uchun kontent ko'rsatiladi
+  const SECTIONS_WITH_CALC = [0, 1, 2, 3, 4, 5, 6, 7];
+
+  // Har bo'lim uchun 2B/2E4 qator nomlari
+  // idx=0: SL/TP (xavf %)    — entry, balance, lot, zarar(%), foyda(%)
+  // idx=1: SL/TP (xavf $)    — entry, balance, lot, zarar($), foyda($)
+  // idx=2: Lot (xavf %)      — entry, balance, zarar(%), SL daraja, TP daraja
+  // idx=3: Lot (xavf $)      — entry, balance, zarar($), SL daraja, TP daraja
+  // idx=4: Foyda/zarar        — entry, balance, lot, SL daraja, TP daraja
+  // idx=5: Marja              — entry, balance, lot, kredit yelkasi
+  // idx=6: Marja bo'yicha lot — entry, balance, marja(%), kredit yelkasi
+  // idx=7: Kredit yelkasi     — entry, balance, marja(%), lot
+  const SECTION_ROWS = {
+    0: ['Kirish narxi', 'Balans', 'Lot hajmi', 'Zarar (%)', 'Foyda (%)'],
+    1: ['Kirish narxi', 'Balans', 'Lot hajmi', 'Zarar ($)', 'Foyda ($)'],
+    2: ['Kirish narxi', 'Balans', 'Zarar (%)', 'Stop loss (SL)', 'Take profit (TP)'],
+    3: ['Kirish narxi', 'Balans', 'Zarar ($)', 'Stop loss (SL)', 'Take profit (TP)'],
+    4: ['Kirish narxi', 'Balans', 'Lot hajmi', 'Stop loss (SL)', 'Take profit (TP)'],
+    5: ['Kirish narxi', 'Balans', 'Lot hajmi', 'Kredit yelkasi'],
+    6: ['Kirish narxi', 'Balans', 'Marja (%)', 'Kredit yelkasi'],
+    7: ['Kirish narxi', 'Balans', 'Marja (%)', 'Lot hajmi'],
+  };
+
+  // Bo'lim uchun result row nomlari
+  const RESULT_ROWS = {
+    // idx=0: SL/TP (xavf %) — zarar(%) va foyda(%) kiritiladi
+    0: [
+      { key: 'tp',        label: 'Take profit',             color: 'green' },
+      { key: 'sl',        label: 'Stop loss',               color: 'red'   },
+      { key: 'profit',    label: 'Foyda ($)',               color: 'green' },
+      { key: 'loss',      label: 'Zarar ($)',               color: 'red'   },
+      { key: 'balAfterP', label: 'Foydadan keyingi balans', color: 'green' },
+      { key: 'balAfterL', label: 'Zarardan keyingi balans', color: 'red'   },
+    ],
+    // idx=1: SL/TP (xavf $) — zarar($) va foyda($) kiritiladi
+    1: [
+      { key: 'tp',        label: 'Take profit',             color: 'green' },
+      { key: 'sl',        label: 'Stop loss',               color: 'red'   },
+      { key: 'rr',        label: 'Xavf : Foyda nisbati',   color: 'green' },
+      { key: 'lossPct',   label: 'Zarar (%)',               color: 'red'   },
+      { key: 'balAfterP', label: 'Foydadan keyingi balans', color: 'green' },
+      { key: 'balAfterL', label: 'Zarardan keyingi balans', color: 'red'   },
+    ],
+    // idx=2: Lot (xavf %) — zarar(%) asosida lot hisoblash
+    2: [
+      { key: 'lotRec',    label: 'Tavsiya etilgan lot',     color: 'green' },
+      { key: 'profit',    label: 'Foyda ($)',               color: 'green' },
+      { key: 'loss',      label: 'Zarar ($)',               color: 'red'   },
+      { key: 'balAfterP', label: 'Foydadan keyingi balans', color: 'green' },
+      { key: 'balAfterL', label: 'Zarardan keyingi balans', color: 'red'   },
+    ],
+    // idx=3: Lot (xavf $) — zarar($) asosida lot hisoblash
+    3: [
+      { key: 'lotRec',    label: 'Tavsiya etilgan lot',     color: 'green' },
+      { key: 'profit',    label: 'Foyda ($)',               color: 'green' },
+      { key: 'loss',      label: 'Zarar ($)',               color: 'red'   },
+      { key: 'balAfterP', label: 'Foydadan keyingi balans', color: 'green' },
+      { key: 'balAfterL', label: 'Zarardan keyingi balans', color: 'red'   },
+    ],
+    // idx=4: Foyda/zarar
+    4: [
+      { key: 'profit',    label: 'Foyda ($)',               color: 'green' },
+      { key: 'loss',      label: 'Zarar ($)',               color: 'red'   },
+      { key: 'balAfterP', label: 'Foydadan keyingi balans', color: 'green' },
+      { key: 'balAfterL', label: 'Zarardan keyingi balans', color: 'red'   },
+    ],
+    // idx=5: Marja — 2 natija
+    5: [
+      { key: 'marginUsd', label: 'Marja ($)',               color: 'green' },
+      { key: 'marginPct', label: 'Marja (%)',               color: 'green' },
+    ],
+    // idx=6: Marja bo'yicha lot — 2 natija
+    6: [
+      { key: 'marginUsd', label: 'Marja ($)',               color: 'green' },
+      { key: 'lotAllowed',label: 'Ruxsat etilgan lot',      color: 'green' },
+    ],
+    // idx=7: Kredit yelkasi — 1 natija
+    7: [
+      { key: 'leverage',  label: 'Kredit yelkasi',          color: 'green' },
+    ],
+  };
+
+  // FX/FY holati (har bo'lim uchun) — 'sell' yoki 'buy'
+  // idx 0-4 uchun FX toggle bor (SL/TP%, SL/TP$, Lot%, Lot$, Foyda/zarar)
+  const sectionFxMode = { 0: 'buy', 1: 'buy', 2: 'buy', 3: 'buy', 4: 'buy' };
+
+  function renderSectionContent(idx) {
+    if (!SECTIONS_WITH_CALC.includes(idx)) {
+      sectionContent.innerHTML = '';
+      return;
+    }
+
+    const rows    = SECTION_ROWS[idx];
+    const hasFx   = idx <= 4; // 0-4 bo'limlarda FX/FY toggle bor
+    const inputCls = idx <= 4 ? 'container-2b' : 'container-2e4';
+    let html = '';
+
+    // Instrument tanlash konteyneri (normal flow, eng yuqorida)
+    html += `
+<div class="container-2a1" id="container2a1Inner" onclick="openInstrumentPage()">
+  <span class="container-2a1-label">Instrument</span>
+  <span class="container-2a1-selected" id="instrumentSelectedNameInner">${selectedInstrument}</span>
+  <span class="container-2a1-arrow">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 7 12" width="7" height="12">
+      <path fill="#c5c5c7" d="M1.72.29l5,5a1,1,0,0,1,0,1.42l-5,5a1,1,0,0,1-1.43,0,1,1,0,0,1,0-1.43L4.57,6,.29,1.72A1,1,0,0,1,.29.29,1,1,0,0,1,1.72.29Z"/>
+    </svg>
+  </span>
+</div>`;
+
+    if (hasFx) {
+      const mode    = sectionFxMode[idx];
+      const fxClass = mode === 'sell' ? 'sell-mode' : 'buy-mode';
+      const fyLabel = mode === 'sell' ? 'Sotish' : 'Sotib olish';
+      html += `
+<div class="container-fx ${fxClass}" id="fxContainer" onclick="toggleFxMode(${idx})">
+  <div class="container-fy"><span class="fy-label">${fyLabel}</span></div>
+</div>`;
+    }
+
+    html += `<div class="${inputCls}" id="inputContainer">`;
+
+    rows.forEach((label, i) => {
+      const isLast = i === rows.length - 1;
+      html += `
+  <div class="container-2b-row">
+    <span class="container-2b-label">${label}</span>
+    <input class="container-2b-input" id="inp-${idx}-${i}" type="text" inputmode="decimal" placeholder="son kiriting" oninput="onInputChange(this)" onkeydown="normalizeDecimalKey(event, this)" onpaste="setTimeout(()=>onInputChange(this),0)">
+    ${!isLast ? '<div class="container-2b-divider"></div>' : ''}
+  </div>`;
+    });
+
+    html += `</div>
+<div class="btn-row">
+  <div class="container-2d" onclick="calculate(${idx})"><span>Hisoblash</span></div>
+  <div class="container-2e" onclick="clearInputs(${idx})"><span>Tozalash</span></div>
+</div>
+<div id="resultsWrap" style="display:none;">
+  <div class="container-2b-results-wrap" id="resultsContainer"></div>
+</div>
+<div id="pdfWrap" style="margin-bottom:0;">
+  <div class="container-pdf" onclick="downloadPdf(${idx})"><span>PDF yuklab olish</span></div>
+</div>
+<div style="height:0;flex-shrink:0;"></div>`;
+
+    sectionContent.innerHTML = html;
+    // Yangi inner elementga ham instrumentSelectedName ni bog'lash
+    const innerName = document.getElementById('instrumentSelectedNameInner');
+    if (innerName) innerName.textContent = selectedInstrument;
+    // Inner container-2a1 ni visible qilish
+    const innerCont = document.getElementById('container2a1Inner');
+    if (innerCont) innerCont.style.display = 'flex';
+    restoreInputValues(idx);
+  }
+
+  // Input qiymatlarini saqlash (oddiy in-memory)
+  const savedInputs = {};
+
+  function restoreInputValues(idx) {
+    const rows = SECTION_ROWS[idx];
+    if (!rows) return;
+    rows.forEach((_, i) => {
+      const el = document.getElementById(`inp-${idx}-${i}`);
+      if (!el) return;
+      const saved = savedInputs[`${idx}-${i}`];
+      if (saved !== undefined) {
+        el.value = saved;
+        if (parseFloat(saved) > 0) el.classList.add('has-value');
+      }
+    });
+  }
+
+  // Har bo'lim uchun: lot indeksi, entry indeksi, SL indeksi, TP indeksi (-1 = yo'q)
+  const SECTION_FIELD_META = {
+    0: { entry: 0, lot: 2,  sl: -1, tp: -1 }, // SL/TP(%): entry,bal,lot,zarar%,foyda%
+    1: { entry: 0, lot: 2,  sl: -1, tp: -1 }, // SL/TP($): entry,bal,lot,zarar$,foyda$
+    2: { entry: 0, lot: -1, sl: 3,  tp: 4  }, // Lot(%): entry,bal,zarar%,SL,TP
+    3: { entry: 0, lot: -1, sl: 3,  tp: 4  }, // Lot($): entry,bal,zarar$,SL,TP
+    4: { entry: 0, lot: 2,  sl: 3,  tp: 4  }, // Foyda/zarar: entry,bal,lot,SL,TP
+    5: { entry: 0, lot: 2,  sl: -1, tp: -1 }, // Marja: entry,bal,lot,leverage
+    6: { entry: 0, lot: -1, sl: -1, tp: -1 }, // Marja bo'yicha lot: entry,bal,marja%,leverage
+    7: { entry: 0, lot: 3,  sl: -1, tp: -1 }, // Kredit yelkasi: entry,bal,marja%,lot
+  };
+
+  function checkCalcButtonState(idx) {
+    const meta  = SECTION_FIELD_META[idx];
+    const btn   = document.querySelector('.container-2d');
+    if (!btn || !meta) return;
+
+    const entry = parseFloat(document.getElementById(`inp-${idx}-0`)?.value) || 0;
+    let invalid = false;
+
+    // SL tekshirish
+    if (meta.sl >= 0) {
+      const slEl = document.getElementById(`inp-${idx}-${meta.sl}`);
+      const sl   = parseFloat(slEl?.value) || 0;
+      if (sl > 0 && entry > 0) {
+        const isBuy = sectionFxMode[idx] === 'buy';
+        // Buy: SL < entry; Sell: SL > entry
+        if (isBuy  && sl >= entry) invalid = true;
+        if (!isBuy && sl <= entry) invalid = true;
+      }
+    }
+
+    // TP tekshirish
+    if (meta.tp >= 0) {
+      const tpEl = document.getElementById(`inp-${idx}-${meta.tp}`);
+      const tp   = parseFloat(tpEl?.value) || 0;
+      if (tp > 0 && entry > 0) {
+        const isBuy = sectionFxMode[idx] === 'buy';
+        // Buy: TP > entry; Sell: TP < entry
+        if (isBuy  && tp <= entry) invalid = true;
+        if (!isBuy && tp >= entry) invalid = true;
+      }
+    }
+
+    if (invalid) {
+      btn.classList.add('disabled');
+    } else {
+      btn.classList.remove('disabled');
+    }
+  }
+
+  function onInputChange(el) {
+    // Vergulni nuqtaga o'girish
+    if (el.value.includes(',')) {
+      const pos = el.selectionStart;
+      el.value  = el.value.replace(/,/g, '.');
+      el.selectionStart = el.selectionEnd = pos;
+    }
+
+    // Lot maydonida 0.01 minimum tekshiruvi
+    const elId = el.id; // inp-{idx}-{i}
+    const parts = elId.replace('inp-', '').split('-');
+    const idx   = parseInt(parts[0]);
+    const fi    = parseInt(parts[1]);
+    const meta  = SECTION_FIELD_META[idx];
+    const isLotField = meta && meta.lot === fi;
+
+    if (isLotField) {
+      const raw = el.value;
+      // Faqat to'liq yozilgan sonlarni tekshirish (hali yozayotgan bo'lsa, oxirida . bo'lsa o'tkazib yuborish)
+      if (raw !== '' && !raw.endsWith('.') && !raw.endsWith('.0')) {
+        const v = parseFloat(raw);
+        if (!isNaN(v) && v > 0 && v < 0.01) {
+          el.value = '0.01';
+        }
+      }
+    }
+
+    const v = parseFloat(el.value);
+    if (v > 0) {
+      el.classList.add('has-value');
+      el.classList.remove('error');
+      el.placeholder = 'son kiriting';
+    } else {
+      el.classList.remove('has-value');
+    }
+
+    savedInputs[elId.replace('inp-', '')] = el.value;
+
+    // Real vaqtda tugma holati
+    if (!isNaN(idx)) checkCalcButtonState(idx);
+  }
+
+  function toggleFxMode(idx) {
+    sectionFxMode[idx] = sectionFxMode[idx] === 'buy' ? 'sell' : 'buy';
+    const fxEl = document.getElementById('fxContainer');
+    if (!fxEl) return;
+    const fyLabelEl = fxEl.querySelector('.fy-label');
+    if (sectionFxMode[idx] === 'sell') {
+      fxEl.classList.remove('buy-mode');
+      fxEl.classList.add('sell-mode');
+      if (fyLabelEl) fyLabelEl.textContent = 'Sotish';
+    } else {
+      fxEl.classList.remove('sell-mode');
+      fxEl.classList.add('buy-mode');
+      if (fyLabelEl) fyLabelEl.textContent = 'Sotib olish';
+    }
+    checkCalcButtonState(idx);
+  }
+
+  function clearInputs(idx) {
+    const rows = SECTION_ROWS[idx];
+    if (!rows) return;
+    rows.forEach((_, i) => {
+      const el = document.getElementById(`inp-${idx}-${i}`);
+      if (el) {
+        el.value = '';
+        el.classList.remove('has-value', 'error');
+        el.placeholder = 'son kiriting';
+      }
+      delete savedInputs[`${idx}-${i}`];
+    });
+    // Natijalarni va PDF wrap yashirish
+    const wrap = document.getElementById('resultsWrap');
+    if (wrap) wrap.style.display = 'none';
+    const pdfWrap = document.getElementById('pdfWrap');
+    if (pdfWrap) pdfWrap.classList.remove('visible');
+  }
+
+  function getInputVal(idx, i) {
+    const el = document.getElementById(`inp-${idx}-${i}`);
+    if (!el) return 0;
+    return parseFloat(el.value) || 0;
+  }
+
+  // =====================
+  // HISOBLASH
+  // =====================
+  function calculate(idx) {
+    const btn = document.querySelector('.container-2d');
+    if (btn && btn.classList.contains('disabled')) return;
+
+    // Avvalgi natijalarni tozalash
+    const oldWrap = document.getElementById('resultsWrap');
+    if (oldWrap) {
+      oldWrap.style.display = 'none';
+      const oldContainer = document.getElementById('resultsContainer');
+      if (oldContainer) oldContainer.innerHTML = '';
+    }
+    const oldPdfWrap = document.getElementById('pdfWrap');
+    if (oldPdfWrap) oldPdfWrap.classList.remove('visible');
+
+    const rows = SECTION_ROWS[idx];
+    let hasError = false;
+
+    // Har bir inputni tekshirish — bo'sh yoki nol bo'lsa xato ko'rsat
+    rows.forEach((_, i) => {
+      const el = document.getElementById(`inp-${idx}-${i}`);
+      if (!el) return;
+      const v = parseFloat(el.value);
+      if (!v || v <= 0) {
+        el.value = '';
+        el.classList.remove('has-value');
+        el.classList.add('error');
+        el.placeholder = 'iltimos, musbat son kiriting';
+        hasError = true;
+      } else {
+        el.classList.remove('error');
+        el.placeholder = 'son kiriting';
+      }
+    });
+
+    if (hasError) return;
+
+    const isBuy = sectionFxMode[idx] === 'buy';
+    const cfg = INSTRUMENT_PIPS[selectedInstrument] || { pipSize: 0.0001, contractSize: 100000, tpSlDecimals: 3 };
+    const pipValPerLot = cfg.pipSize * cfg.contractSize;
+    const tpSlDec = cfg.tpSlDecimals || 3;
+
+    const entry   = getInputVal(idx, 0);
+    const balance = getInputVal(idx, 1);
+    let results = {};
+
+    if (idx === 0) {
+      // SL/TP (xavf %): entry, balance, lot, zarar(%), foyda(%)
+      // Natijalar: TP daraja, SL daraja, Foyda($), Zarar($), balAfterP, balAfterL
+      const lot      = getInputVal(idx, 2);
+      const lossPct  = getInputVal(idx, 3); // zarar foizi
+      const profPct  = getInputVal(idx, 4); // foyda foizi
+      const lossUsd  = balance * lossPct / 100;
+      const profitUsd = balance * profPct / 100;
+      // SL masofasi: lossUsd = (slDist / pipSize) * lot * pipValPerLot
+      const slDist   = lot > 0 ? lossUsd / (lot * pipValPerLot) * cfg.pipSize : 0;
+      const tpDist   = lot > 0 ? profitUsd / (lot * pipValPerLot) * cfg.pipSize : 0;
+      const sl       = isBuy ? entry - slDist : entry + slDist;
+      const tp       = isBuy ? entry + tpDist : entry - tpDist;
+      results = {
+        tp:        tp.toFixed(tpSlDec),
+        sl:        sl.toFixed(tpSlDec),
+        profit:    profitUsd.toFixed(2),
+        loss:      lossUsd.toFixed(2),
+        balAfterP: (balance + profitUsd).toFixed(2),
+        balAfterL: (balance - lossUsd).toFixed(2),
+      };
+
+    } else if (idx === 1) {
+      // SL/TP (xavf $): entry, balance, lot, zarar($), foyda($)
+      // Natijalar: TP daraja, SL daraja, RR nisbati, Zarar(%), balAfterP, balAfterL
+      const lot       = getInputVal(idx, 2);
+      const lossUsd   = getInputVal(idx, 3);
+      const profitUsd = getInputVal(idx, 4);
+      const slDist    = lot > 0 ? lossUsd  / (lot * pipValPerLot) * cfg.pipSize : 0;
+      const tpDist    = lot > 0 ? profitUsd / (lot * pipValPerLot) * cfg.pipSize : 0;
+      const sl        = isBuy ? entry - slDist : entry + slDist;
+      const tp        = isBuy ? entry + tpDist : entry - tpDist;
+      const rr        = lossUsd > 0 ? profitUsd / lossUsd : 0;
+      const lossPct   = balance > 0 ? lossUsd / balance * 100 : 0;
+      results = {
+        tp:        tp.toFixed(tpSlDec),
+        sl:        sl.toFixed(tpSlDec),
+        rr:        rr.toFixed(2),
+        lossPct:   lossPct.toFixed(2),
+        balAfterP: (balance + profitUsd).toFixed(2),
+        balAfterL: (balance - lossUsd).toFixed(2),
+      };
+
+    } else if (idx === 2) {
+      // Lot (xavf %): entry, balance, zarar(%), SL daraja, TP daraja
+      // Natijalar: Tavsiya etilgan lot, Foyda($), Zarar($), balAfterP, balAfterL
+      const lossPct  = getInputVal(idx, 2);
+      const slLevel  = getInputVal(idx, 3);
+      const tpLevel  = getInputVal(idx, 4);
+      const lossUsd  = balance * lossPct / 100;
+      const slDist   = Math.abs(entry - slLevel);
+      const tpDist   = Math.abs(entry - tpLevel);
+      // Lot = lossUsd / (slDist/pipSize * pipValPerLot)
+      const lot      = slDist > 0 ? lossUsd / (slDist / cfg.pipSize * pipValPerLot) : 0;
+      const profitUsd = tpDist > 0 ? (tpDist / cfg.pipSize) * lot * pipValPerLot : 0;
+      results = {
+        lotRec:    lot.toFixed(2),
+        profit:    profitUsd.toFixed(2),
+        loss:      lossUsd.toFixed(2),
+        balAfterP: (balance + profitUsd).toFixed(2),
+        balAfterL: (balance - lossUsd).toFixed(2),
+      };
+
+    } else if (idx === 3) {
+      // Lot (xavf $): entry, balance, zarar($), SL daraja, TP daraja
+      // Natijalar: Tavsiya etilgan lot, Foyda($), Zarar($), balAfterP, balAfterL
+      const lossUsd  = getInputVal(idx, 2);
+      const slLevel  = getInputVal(idx, 3);
+      const tpLevel  = getInputVal(idx, 4);
+      const slDist   = Math.abs(entry - slLevel);
+      const tpDist   = Math.abs(entry - tpLevel);
+      const lot      = slDist > 0 ? lossUsd / (slDist / cfg.pipSize * pipValPerLot) : 0;
+      const profitUsd = tpDist > 0 ? (tpDist / cfg.pipSize) * lot * pipValPerLot : 0;
+      results = {
+        lotRec:    lot.toFixed(2),
+        profit:    profitUsd.toFixed(2),
+        loss:      lossUsd.toFixed(2),
+        balAfterP: (balance + profitUsd).toFixed(2),
+        balAfterL: (balance - lossUsd).toFixed(2),
+      };
+
+    } else if (idx === 4) {
+      // Foyda/zarar: entry, balance, lot, SL daraja, TP daraja
+      // Natijalar: Foyda($), Zarar($), balAfterP, balAfterL
+      const lot      = getInputVal(idx, 2);
+      const slLevel  = getInputVal(idx, 3);
+      const tpLevel  = getInputVal(idx, 4);
+      const slDist   = Math.abs(entry - slLevel);
+      const tpDist   = Math.abs(entry - tpLevel);
+      const lossUsd   = (slDist / cfg.pipSize) * lot * pipValPerLot;
+      const profitUsd = (tpDist / cfg.pipSize) * lot * pipValPerLot;
+      results = {
+        profit:    profitUsd.toFixed(2),
+        loss:      lossUsd.toFixed(2),
+        balAfterP: (balance + profitUsd).toFixed(2),
+        balAfterL: (balance - lossUsd).toFixed(2),
+      };
+
+    } else if (idx === 5) {
+      // Marja: entry, balance, lot, kredit yelkasi
+      // Marja($) = (entry * lot * contractSize) / leverage
+      // Marja(%) = marginUsd / balance * 100
+      const lot       = getInputVal(idx, 2);
+      const leverage  = getInputVal(idx, 3);
+      const marginUsd = leverage > 0 ? (entry * lot * cfg.contractSize) / leverage : 0;
+      const marginPct = balance > 0 ? marginUsd / balance * 100 : 0;
+      results = {
+        marginUsd: marginUsd.toFixed(2),
+        marginPct: Math.round(marginPct).toString(),
+      };
+
+    } else if (idx === 6) {
+      // Marja bo'yicha lot: entry, balance, marja(%), kredit yelkasi
+      // Marja($) = balance * marjaPct / 100
+      // Lot = marginUsd * leverage / (entry * contractSize)
+      const marjaPct   = getInputVal(idx, 2);
+      const leverage   = getInputVal(idx, 3);
+      const marginUsd  = balance * marjaPct / 100;
+      const lotAllowed = (entry > 0 && cfg.contractSize > 0)
+        ? marginUsd * leverage / (entry * cfg.contractSize)
+        : 0;
+      results = {
+        marginUsd:  marginUsd.toFixed(2),
+        lotAllowed: Math.max(0, lotAllowed).toFixed(2),
+      };
+
+    } else if (idx === 7) {
+      // Kredit yelkasi: entry, balance, marja(%), lot
+      // Marja($) = balance * marjaPct / 100
+      // Leverage = (entry * lot * contractSize) / marginUsd
+      const marjaPct  = getInputVal(idx, 2);
+      const lot       = getInputVal(idx, 3);
+      const marginUsd = balance * marjaPct / 100;
+      const leverage  = marginUsd > 0
+        ? (entry * lot * cfg.contractSize) / marginUsd
+        : 0;
+      results = {
+        leverage: '1:' + Math.round(leverage).toString(),
+      };
+    }
+
+    showResults(results, idx);
+  }
+
+  function showResults(results, idx) {
+    const wrap = document.getElementById('resultsWrap');
+    const container = document.getElementById('resultsContainer');
+    if (!wrap || !container) return;
+
+    const rows = RESULT_ROWS[idx] || [];
+    let html = '';
+    rows.forEach((r, i) => {
+      const isLast = i === rows.length - 1;
+      const val = results[r.key] !== undefined ? results[r.key] : '—';
+      const colorClass = r.color === 'red' ? 'red-value' : r.color === 'green' ? 'green-value' : '';
+      html += `
+<div class="container-2b-row">
+  <span class="container-2b-label">${r.label}</span>
+  <span class="container-2b-result ${colorClass}">${val}</span>
+  ${!isLast ? '<div class="container-2b-divider"></div>' : ''}
+</div>`;
+    });
+
+    container.innerHTML = html;
+    // Qator soniga qarab balandlik: n×52px + (n-1)×1px
+    const n = rows.length;
+    container.style.height = (n * 52 + Math.max(0, n - 1)) + 'px';
+    wrap.style.display = 'block';
+
+    // PDF wrap ko'rsat
+    const pdfWrap = document.getElementById('pdfWrap');
+    if (pdfWrap) pdfWrap.classList.add('visible');
+  }
+
+  // 1-qator bosilganda: row+divider(pastki) ga press rang
+  // 2-6-qatorlar: row+divider(pastki) rang, ustidagi divider yashirin
+  // 7-qator: row+divider(ustidagi) rang
+  function openSection(rowIndex) {
+    const row = document.getElementById('row-' + rowIndex);
+    if (!row) return;
+
+    currentSectionIndex = rowIndex;
+
+    // Qator press rangi (transition:0s — darhol)
+    row.classList.add('pressed');
+
+    // 2-7-qatorlar: ustidagi chiziq yashiriladi
+    if (rowIndex >= 1 && rowIndex <= 6) {
+      const dAbove = document.getElementById('div-' + rowIndex);
+      if (dAbove) dAbove.classList.add('hidden-div');
+    }
+
+    // Kontent render
+    renderSectionContent(rowIndex);
+
+    // Sarlavha va overlay ochish
+    sectionTitle.textContent = SECTION_NAMES[rowIndex];
+    requestAnimationFrame(() => {
+      sectionOverlay.style.transition = 'transform 0.32s cubic-bezier(0.4, 0, 0.2, 1)';
+      sectionOverlay.classList.add('open');
+      // Ortga tugmani ko'rsat (overlay tashqarisida, chinakam fixed)
+      const backBtn = document.getElementById('sectionBackBtn');
+      if (backBtn) { backBtn.style.transition = 'none'; backBtn.style.opacity = '1'; backBtn.style.pointerEvents = 'auto'; }
+    });
+
+    // Barcha 7 bo'limda ham 2A1 konteynerni ko'rsat (sectionContent ichida render qilinadi)
+    // container2a1.classList.add('visible'); — endi sectionContent ichida
+  }
+
+  // Har bir overlay uchun joriy onEnd referensi — stale listenerni oldini olish uchun
+  let _sectionOnEnd     = null;
+  let _instrumentOnEnd  = null;
+  let _profileOnEnd     = null;
+  let _loginOnEnd       = null;
+
+  function closeSection(fromSwipe, swipeDur) {
+    const dur = fromSwipe ? (swipeDur || 160) : 160;
+
+    // Avvalgi stale onEnd ni o'chirib tashlash
+    if (_sectionOnEnd) {
+      sectionOverlay.removeEventListener('transitionend', _sectionOnEnd);
+      _sectionOnEnd = null;
+    }
+
+    // 1. Back tugmasi: o'z joyida opacity 1->0 (butun animatsiya davomida)
+    const backBtn = document.getElementById('sectionBackBtn');
+    if (backBtn) {
+      backBtn.style.transition = `opacity ${dur}ms linear`;
+      backBtn.style.opacity = '0';
+    }
+
+    // 2. Trigger qatorning pressed to'q rangi
+    const triggerRow = currentSectionIndex >= 0 ? document.getElementById('row-' + currentSectionIndex) : null;
+    if (triggerRow) {
+      triggerRow.style.transition = `background-color ${dur / 2}ms linear`;
+      triggerRow.style.backgroundColor = 'transparent';
+    }
+
+    if (!fromSwipe) {
+      sectionOverlay.style.transition = `transform ${dur}ms cubic-bezier(0.4, 0, 0.2, 1)`;
+    }
+    sectionOverlay.classList.remove('open');
+    document.querySelectorAll('.container-2a-row').forEach(r => r.classList.remove('pressed'));
+
+    function cleanup() {
+      sectionOverlay.style.transition = '';
+      sectionOverlay.style.transform  = '';
+      document.querySelectorAll('.container-2a-divider').forEach(d => d.classList.remove('hidden-div'));
+      if (backBtn)    { backBtn.style.transition = ''; backBtn.style.opacity = '0'; backBtn.style.pointerEvents = 'none'; }
+      if (triggerRow) { triggerRow.style.transition = ''; triggerRow.style.backgroundColor = ''; }
+    }
+
+    if (fromSwipe) {
+      // Swipe holatida overlay transition yo'q — setTimeout bilan tozalash
+      setTimeout(cleanup, dur + 50);
+    } else {
+      _sectionOnEnd = function() {
+        sectionOverlay.removeEventListener('transitionend', _sectionOnEnd);
+        _sectionOnEnd = null;
+        cleanup();
+      };
+      sectionOverlay.addEventListener('transitionend', _sectionOnEnd);
+    }
+  }
+
+  // =====================
+  // INSTRUMENT OVERLAY
+  // =====================
+  function applyInstrumentSelection() {
+    // Faqat checkmark holatini tiklash — chiziqlar o'zgarmaydi
+    document.querySelectorAll('.container-2a1x-row').forEach(r => r.classList.remove('selected'));
+  }
+
+  function openInstrumentPage() {
+    applyInstrumentSelection();
+    // Fixed container2a1 va inner container2a1Inner ni pressed qilish
+    const innerCont = document.getElementById('container2a1Inner');
+    if (innerCont) innerCont.classList.add('pressed');
+    requestAnimationFrame(() => {
+      instrumentOverlay.style.transition = 'transform 0.32s cubic-bezier(0.4, 0, 0.2, 1)';
+      instrumentOverlay.classList.add('open');
+      // Ortga tugmani ko'rsat (overlay tashqarisida, chinakam fixed)
+      const backBtn = document.getElementById('instrumentBackBtn');
+      if (backBtn) { backBtn.style.transition = 'none'; backBtn.style.opacity = '1'; backBtn.style.pointerEvents = 'auto'; }
+    });
+  }
+
+  function closeInstrumentPage(fromSwipe, swipeDur) {
+    const dur = fromSwipe ? (swipeDur || 160) : 160;
+
+    // Avvalgi stale onEnd ni o'chirib tashlash
+    if (_instrumentOnEnd) {
+      instrumentOverlay.removeEventListener('transitionend', _instrumentOnEnd);
+      _instrumentOnEnd = null;
+    }
+
+    // 1. Back tugmasi: opacity 1->0
+    const backBtn = document.getElementById('instrumentBackBtn');
+    if (backBtn) {
+      backBtn.style.transition = `opacity ${dur}ms linear`;
+      backBtn.style.opacity = '0';
+    }
+
+    // 2. Instrument konteyner pressed rangi: animatsiya 50% vaqtida transparent
+    const triggerCont = document.getElementById('container2a1Inner');
+    if (triggerCont) {
+      triggerCont.style.transition = `background-color ${dur / 2}ms linear`;
+      triggerCont.style.backgroundColor = 'transparent';
+    }
+
+    if (!fromSwipe) {
+      instrumentOverlay.style.transition = `transform ${dur}ms cubic-bezier(0.4, 0, 0.2, 1)`;
+    }
+    instrumentOverlay.classList.remove('open');
+    if (triggerCont) { requestAnimationFrame(() => { triggerCont.classList.remove('pressed'); }); }
+
+    function cleanup() {
+      instrumentOverlay.style.transition = '';
+      instrumentOverlay.style.transform  = '';
+      if (backBtn)    { backBtn.style.transition = ''; backBtn.style.opacity = '0'; backBtn.style.pointerEvents = 'none'; }
+      if (triggerCont){ triggerCont.style.transition = ''; triggerCont.style.backgroundColor = ''; }
+    }
+
+    if (fromSwipe) {
+      setTimeout(cleanup, dur + 50);
+    } else {
+      _instrumentOnEnd = function() {
+        instrumentOverlay.removeEventListener('transitionend', _instrumentOnEnd);
+        _instrumentOnEnd = null;
+        cleanup();
+      };
+      instrumentOverlay.addEventListener('transitionend', _instrumentOnEnd);
+    }
+  }
+
+  function selectInstrument(name, rowEl) {
+    // Oldingi tanlangan qatordan selected klassini olib tashlash
+    document.querySelectorAll('.container-2a1x-row').forEach(r => r.classList.remove('selected', 'pressed'));
+
+    selectedInstrument = name;
+    instrumentSelectedName.textContent = name;
+    // Inner element ham yangilash
+    const innerName = document.getElementById('instrumentSelectedNameInner');
+    if (innerName) innerName.textContent = name;
+
+    // Checkmarklarni yangilash
+    document.querySelectorAll('.container-2a1x-check').forEach(el => el.classList.add('hidden'));
+    const checkEl = document.getElementById('check-' + name);
+    if (checkEl) checkEl.classList.remove('hidden');
+
+    setTimeout(() => {
+      closeInstrumentPage();
+    }, 150);
+  }
+
+  const FIRST_INDEX = 0;
+  const LAST_INDEX = 4;
+  const PILL_H = 62;
+  const BG_MARGIN = 4; // top/bottom margin of active-bg inside pill (4px each side → 62-4-4=54px height)
+
+  let currentItem = document.querySelector('.nav-item.active');
+  const activeBg = document.getElementById('activeBg');
+  const navPill = document.getElementById('navPill');
+
+  // Spetsifikatsiya: ikonka gorizontal markazlari (pill kengligiga %)
+  const ITEM_CENTERS_PCT = [11.5, 30.75, 50, 69.25, 88.5];
+
+  function getActiveBgMetrics(index) {
+    const W = navPill.offsetWidth;
+
+    // "Profil" (index 0) kengligini bazaviy kenglik sifatida olamiz:
+    // bgLeft = 4px (chap chegara), bgWidth = (center0 - 4) * 2
+    // "Ko'proq" (index 4): bgLeft + bgWidth = W - 4 (o'ng chegara) — simmetriya ✓
+    const center0 = W * ITEM_CENTERS_PCT[0] / 100;
+    const bgWidth  = (center0 - BG_MARGIN) * 2;
+
+    // Har qaysi menyu uchun: markaz = o'sha menyuning centerPx, kenglik = bgWidth
+    const centerPx = W * ITEM_CENTERS_PCT[index] / 100;
+    const bgLeft   = centerPx - bgWidth / 2;
+
+    return { left: bgLeft, width: bgWidth };
+  }
+
+  function positionActiveBg(index, animate) {
+    const { left, width } = getActiveBgMetrics(index);
+    activeBg.style.transition = animate
+      ? 'left 0.38s cubic-bezier(0.34, 1.26, 0.64, 1), width 0.38s cubic-bezier(0.34, 1.26, 0.64, 1)'
+      : 'none';
+    activeBg.style.left  = left  + 'px';
+    activeBg.style.width = width + 'px';
+  }
+
+  const pageTitle = document.getElementById('pageTitle');
+
+  function setActive(item) {
+    if (item === currentItem) return;
+
+    currentItem.classList.remove('active');
+    currentItem.querySelectorAll('.icon-main').forEach(el => el.style.fill = '#18181e');
+    currentItem.querySelector('.nav-label').style.color = '#18181e';
+
+    // Eski panelni yashir
+    const oldIndex = parseInt(currentItem.dataset.index);
+    const oldPanel = document.getElementById('panel-' + oldIndex);
+    if (oldPanel) oldPanel.classList.remove('active');
+
+    item.classList.add('active');
+    item.querySelectorAll('.icon-main').forEach(el => el.style.fill = '#007df7');
+    item.querySelector('.nav-label').style.color = '#007df7';
+
+    // Yangi panelni ko'rsat
+    const newIndex = parseInt(item.dataset.index);
+    const newPanel = document.getElementById('panel-' + newIndex);
+    if (newPanel) newPanel.classList.add('active');
+
+    currentItem = item;
+    pageTitle.textContent = item.dataset.label;
+    positionActiveBg(newIndex, true);
+  }
+
+  // =====================
+  // FOYDALANUVCHI HOLATI
+  // =====================
+  // Tizimga kirgan foydalanuvchi uchun quyidagilarni o'zgartiring:
+  const currentUser = null; // { login: 'Akbar' } — kirgan bo'lsa, null — kirmagan
+
+  function initUserProfile() {
+    const avatarEl = document.getElementById('avatarChar');
+    const nameEl   = document.getElementById('userName');
+    const subEl    = document.getElementById('userSub');
+
+    if (currentUser && currentUser.login) {
+      avatarEl.textContent = currentUser.login.charAt(0).toUpperCase();
+      nameEl.textContent   = currentUser.login;
+      subEl.textContent    = currentUser.login;
+    } else {
+      avatarEl.textContent = '?';
+      nameEl.textContent   = 'Foydalanuvchi';
+      subEl.textContent    = "Kiring va to\u2018liq foydalaning";
+    }
+  }
+
+  // Real safe-area-inset-bottom ni CSS env() orqali o'qish
+  function getSafeAreaBottom() {
+    // Yordamchi div orqali computed env() qiymatini o'qiymiz
+    const probe = document.createElement('div');
+    probe.style.cssText = [
+      'position:fixed',
+      'bottom:0',
+      'left:0',
+      'width:1px',
+      'height:env(safe-area-inset-bottom,0px)',
+      'pointer-events:none',
+      'visibility:hidden',
+    ].join(';');
+    document.body.appendChild(probe);
+    const h = probe.getBoundingClientRect().height;
+    document.body.removeChild(probe);
+    return h;
+  }
+
+  // iOS qurilmasini aniqlash (iPhone, iPad)
+  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+                (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+  function applyNavPosition() {
+    const safeBottom = getSafeAreaBottom();
+    const GAP = 12; // pill pastidan ekran pastiga masofa
+    const IOS_EXTRA = isIOS ? 9 : 0; // iOS da home indicator ustiga 9px qo'shimcha
+    navPill.style.marginBottom = (safeBottom + GAP + IOS_EXTRA) + 'px';
+  }
+
+  function init() {
+    currentItem.querySelectorAll('.icon-main').forEach(el => el.style.fill = '#007df7');
+    currentItem.querySelector('.nav-label').style.color = '#007df7';
+    applyNavPosition();
+    positionActiveBg(parseInt(currentItem.dataset.index), false);
+    // Sessiyani tiklash (localStorage dan)
+    const session = getCurrentSession();
+    if (session && session.login) {
+      const user = findUser(session.login);
+      if (user) {
+        updateProfileUI(user);
+      } else {
+        clearSession();
+      }
+    }
+  }
+
+  window.addEventListener('load', () => {
+    init();
+    window.addEventListener('resize', () => {
+      applyNavPosition();
+      positionActiveBg(parseInt(currentItem.dataset.index), false);
+    });
+    initSwipeBack();
+  });
+
+  // =====================
+  // SWIPE BACK (iOS uslubi)
+  // =====================
+  function initSwipeBack() {
+    const swipeTargets = [
+      {
+        el:        () => document.getElementById('instrumentOverlay'),
+        isOpen:    () => document.getElementById('instrumentOverlay').classList.contains('open'),
+        close:     (dur) => closeInstrumentPage(true, dur),
+        scrollEl:  () => document.querySelector('.instrument-body'),
+        backBtnId: 'instrumentBackBtn',
+        getTrigger:() => document.getElementById('container2a1Inner'),
+      },
+      {
+        el:        () => document.getElementById('sectionOverlay'),
+        isOpen:    () => document.getElementById('sectionOverlay').classList.contains('open') &&
+                         !document.getElementById('instrumentOverlay').classList.contains('open'),
+        close:     (dur) => closeSection(true, dur),
+        scrollEl:  () => document.getElementById('sectionBody'),
+        backBtnId: 'sectionBackBtn',
+        getTrigger:() => currentSectionIndex >= 0 ? document.getElementById('row-' + currentSectionIndex) : null,
+      },
+      {
+        el:        () => document.getElementById('loginOverlay'),
+        isOpen:    () => document.getElementById('loginOverlay').classList.contains('open'),
+        close:     (dur) => closeLoginOverlay(true, dur),
+        scrollEl:  () => document.getElementById('loginBody'),
+        backBtnId: 'loginBackBtn',
+        extraBtnId:'loginBtn1a2',
+        getTrigger:() => document.getElementById('container1a'),
+      },
+      {
+        el:        () => document.getElementById('profileOverlay'),
+        isOpen:    () => document.getElementById('profileOverlay').classList.contains('open'),
+        close:     (dur) => closeProfileOverlay(true, dur),
+        scrollEl:  () => document.getElementById('profileBody'),
+        backBtnId: 'profileBackBtn',
+        getTrigger:() => document.getElementById('container1a'),
+      },
+    ];
+
+    swipeTargets.forEach(({ el, isOpen, close, scrollEl, backBtnId, extraBtnId, getTrigger }) => {
+      let touchStartX = 0, touchStartY = 0, touchLastX = 0, touchLastTime = 0;
+      let velX = 0, dragging = false, rejected = false;
+      const EDGE_THRESHOLD = 40, MIN_HORIZ_RATIO = 1.5;
+
+      function onTouchStart(e) {
+        const overlay = el();
+        if (!overlay || !isOpen()) return;
+        const t = e.touches[0];
+        touchStartX = t.clientX; touchStartY = t.clientY;
+        touchLastX = t.clientX; touchLastTime = Date.now();
+        velX = 0; dragging = false; rejected = false;
+      }
+
+      function onTouchMove(e) {
+        const overlay = el();
+        if (!overlay || !isOpen() || rejected) return;
+        const t = e.touches[0];
+        const dx = t.clientX - touchStartX, dy = t.clientY - touchStartY;
+        const now = Date.now(), dt = now - touchLastTime || 1;
+        if (!dragging) {
+          if (Math.abs(dy) > Math.abs(dx) * MIN_HORIZ_RATIO) { rejected = true; return; }
+          if (dx > 8) {
+            if (touchStartX > EDGE_THRESHOLD && dx < 18) { /* wait */ }
+            else { dragging = true; }
+          } else if (dx < -4) { rejected = true; return; }
+        }
+        if (!dragging) return;
+        const sEl = scrollEl ? scrollEl() : null;
+        if (sEl && sEl.scrollTop > 4) {
+          rejected = true; overlay.style.transition = ''; overlay.style.transform = ''; return;
+        }
+        e.preventDefault();
+        velX = (t.clientX - touchLastX) / dt * 1000;
+        touchLastX = t.clientX; touchLastTime = now;
+        const pct = Math.max(0, (dx / window.innerWidth) * 100);
+        overlay.style.transition = 'none';
+        overlay.style.transform  = `translateX(${pct}%)`;
+
+        // Back tugmasi: swipe progress bilan opacity kamaytirish
+        const btn  = backBtnId  ? document.getElementById(backBtnId)  : null;
+        const eBtn = extraBtnId ? document.getElementById(extraBtnId) : null;
+        if (btn)  { btn.style.transition  = 'none'; btn.style.opacity  = Math.max(0, 1 - pct / 100); }
+        if (eBtn) { eBtn.style.transition = 'none'; eBtn.style.opacity = Math.max(0, 1 - pct / 100); }
+
+        // Trigger pressed rang: container-1a uchun oq rangga (yo'qolmasligi uchun),
+        // qatorlar uchun transparentga o'tish
+        const tEl = getTrigger ? getTrigger() : null;
+        if (tEl) {
+          const isWhiteBg = tEl.classList.contains('container-1a');
+          tEl.style.transition = 'none';
+          if (isWhiteBg) {
+            // #d1d1d5 → #ffffff: faqat kulrang yo'qoladi, oq fon saqlanadi
+            const t = Math.min(1, pct / 50);
+            const r = Math.round(209 + (255 - 209) * t);
+            const g = Math.round(209 + (255 - 209) * t);
+            const b = Math.round(213 + (255 - 213) * t);
+            tEl.style.backgroundColor = `rgb(${r},${g},${b})`;
+          } else {
+            // Qatorlar: #d1d1d5 → transparent
+            const alpha = Math.max(0, 1 - pct / 50);
+            const r = Math.round(209 + (255 - 209) * (1 - alpha));
+            const g = Math.round(209 + (255 - 209) * (1 - alpha));
+            const b = Math.round(213 + (255 - 213) * (1 - alpha));
+            tEl.style.backgroundColor = `rgba(${r},${g},${b},${alpha})`;
+          }
+        }
+      }
+
+      function onTouchEnd(e) {
+        const overlay = el();
+        if (!overlay || !isOpen() || !dragging) { dragging = false; rejected = false; return; }
+        dragging = false; rejected = false;
+        const dx = touchLastX - touchStartX;
+        const pct = (dx / window.innerWidth) * 100;
+        const fastSwipe = velX > 400, halfWay = pct > 40;
+        const btn  = backBtnId  ? document.getElementById(backBtnId)  : null;
+        const eBtn = extraBtnId ? document.getElementById(extraBtnId) : null;
+        const tEl  = getTrigger ? getTrigger() : null;
+
+        if (fastSwipe || halfWay) {
+          const remaining = 100 - pct;
+          const dur = Math.max(80, Math.min(220, remaining / (velX > 0 ? velX / 1000 * 100 : 50) * 100));
+          if (btn)  { btn.style.transition  = `opacity ${dur}ms linear`; btn.style.opacity  = '0'; }
+          if (eBtn) { eBtn.style.transition = `opacity ${dur}ms linear`; eBtn.style.opacity = '0'; }
+          if (tEl) {
+            // container-1a: oq rangga qayt; qatorlar: transparentga qayt
+            const isWhiteBg = tEl.classList.contains('container-1a');
+            const targetBg  = isWhiteBg ? '#ffffff' : 'transparent';
+            if (pct < 50) {
+              tEl.style.transition = `background-color ${dur / 2}ms linear`;
+              tEl.style.backgroundColor = targetBg;
+            } else {
+              tEl.style.transition = 'none';
+              tEl.style.backgroundColor = targetBg;
+            }
+          }
+          overlay.style.transition = `transform ${dur}ms cubic-bezier(0.4, 0, 0.2, 1)`;
+          overlay.style.transform  = 'translateX(100%)';
+          function onDone() {
+            overlay.removeEventListener('transitionend', onDone);
+            overlay.style.transition = ''; overlay.style.transform = '';
+            close(dur);
+          }
+          overlay.addEventListener('transitionend', onDone);
+        } else {
+          // Qaytarish: hammasi asl holatga
+          overlay.style.transition = 'transform 0.22s cubic-bezier(0.4, 0, 0.2, 1)';
+          overlay.style.transform  = 'translateX(0%)';
+          if (btn)  { btn.style.transition  = 'opacity 0.22s linear'; btn.style.opacity  = '1'; }
+          if (eBtn) { eBtn.style.transition = 'opacity 0.22s linear'; eBtn.style.opacity = '1'; }
+          if (tEl)  {
+            tEl.style.transition = 'background-color 0.22s linear';
+            tEl.style.backgroundColor = '#d1d1d5'; // pressed rangga qaytish
+          }
+          function onBack() {
+            overlay.removeEventListener('transitionend', onBack);
+            overlay.style.transition = ''; overlay.style.transform = '';
+            if (btn)  { btn.style.transition  = ''; btn.style.opacity  = '1'; }  // ko'rinishda qolsin
+            if (eBtn) { eBtn.style.transition = ''; eBtn.style.opacity = '1'; }  // ko'rinishda qolsin
+            if (tEl)  { tEl.style.transition = ''; tEl.style.backgroundColor = ''; }
+          }
+          overlay.addEventListener('transitionend', onBack);
+        }
+      }
+
+      document.addEventListener('touchstart', onTouchStart, { passive: true });
+      document.addEventListener('touchmove',  onTouchMove,  { passive: false });
+      document.addEventListener('touchend',   onTouchEnd,   { passive: true });
+    });
+  }
+
+  // Vergul/nuqta normalizatsiyasi
+  function normalizeDecimalKey(e, el) {
+    if (e.key === ',') {
+      e.preventDefault();
+      const pos = el.selectionStart;
+      el.value = el.value.slice(0, pos) + '.' + el.value.slice(el.selectionEnd);
+      el.selectionStart = el.selectionEnd = pos + 1;
+      onInputChange(el);
+    }
+  }
+
+  // Toshkent vaqti (UTC+5)
+  function getTashkentDateTime() {
+    const now = new Date();
+    const utc = now.getTime() + now.getTimezoneOffset() * 60000;
+    const tashkent = new Date(utc + 5 * 3600000);
+    const pad = n => String(n).padStart(2, '0');
+    return `${tashkent.getFullYear()}-${pad(tashkent.getMonth()+1)}-${pad(tashkent.getDate())} `
+         + `${pad(tashkent.getHours())}:${pad(tashkent.getMinutes())}:${pad(tashkent.getSeconds())} (UTC+5)`;
+  }
+
+  // PDF yuklash
+  function downloadPdf(idx) {
+    const sectionNames  = ['SL/TP (xavf %)', 'SL/TP (xavf $)', 'Lot (xavf %)', 'Lot (xavf $)', 'Foyda/zarar', 'Marja', "Marja bo'yicha lot", 'Kredit yelkasi'];
+    const sectionName   = sectionNames[idx] || '';
+    const instrument    = selectedInstrument;
+    const mode          = sectionFxMode[idx] === 'buy' ? 'Sotib olish' : 'Sotish';
+    const dateTime      = getTashkentDateTime();
+    const inputRowNames = SECTION_ROWS[idx] || [];
+    const resultDefs    = RESULT_ROWS[idx]  || [];
+
+    // Kiritilgan qiymatlar
+    const inputLines = inputRowNames.map((label, i) => {
+      const el = document.getElementById(`inp-${idx}-${i}`);
+      return `${label}: ${el ? el.value : ''}`;
+    });
+
+    // Natija qiymatlari
+    const resultContainer = document.getElementById('resultsContainer');
+    const resultSpans = resultContainer
+      ? resultContainer.querySelectorAll('.container-2b-row')
+      : [];
+    const resultLines = resultDefs.map((r, i) => {
+      const row = resultSpans[i];
+      const val = row ? (row.querySelector('.container-2b-result')?.textContent || '—') : '—';
+      return `${r.label}: ${val}`;
+    });
+
+    const { jsPDF } = window.jspdf;
+    const doc    = new jsPDF({ unit: 'pt', format: 'a4' });
+    const margin = 40;
+    const pageW  = doc.internal.pageSize.getWidth();
+    let y = margin;
+
+    // Sarlavha
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(16);
+    doc.setTextColor(0, 0, 0);
+    doc.text('TradeMintX — Hisoblash natijasi', margin, y);
+    y += 30;
+
+    // Meta
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(11);
+    doc.setTextColor(80, 80, 80);
+    doc.text(`Sana va vaqt : ${dateTime}`,  margin, y); y += 18;
+    doc.text(`Bo'lim       : ${sectionName}`, margin, y); y += 18;
+    doc.text(`Instrument   : ${instrument}`,  margin, y); y += 18;
+    doc.text(`Yo'nalish    : ${mode}`,        margin, y); y += 24;
+
+    // Chiziq
+    doc.setDrawColor(220, 220, 220);
+    doc.line(margin, y, pageW - margin, y); y += 14;
+
+    // Kiritilgan qiymatlar
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(12);
+    doc.setTextColor(0, 0, 0);
+    doc.text('Kiritilgan qiymatlar', margin, y); y += 18;
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(11);
+    inputLines.forEach(line => { doc.text(line, margin + 12, y); y += 17; });
+    y += 8;
+
+    // Chiziq
+    doc.setDrawColor(220, 220, 220);
+    doc.line(margin, y, pageW - margin, y); y += 14;
+
+    // Natijalar
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(12);
+    doc.setTextColor(0, 0, 0);
+    doc.text('Hisoblash natijalari', margin, y); y += 18;
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(11);
+    resultDefs.forEach((r, i) => {
+      if      (r.color === 'red')   doc.setTextColor(254, 69, 73);
+      else if (r.color === 'green') doc.setTextColor(53, 199, 89);
+      else                          doc.setTextColor(0, 0, 0);
+      doc.text(resultLines[i] || '', margin + 12, y); y += 17;
+    });
+
+    const safeDate = dateTime.slice(0, 10);
+    const safeName = sectionName.replace(/[^a-zA-Z0-9]/g, '_');
+    doc.save(`TradeMintX_${safeName}_${safeDate}.pdf`);
+  }
+
+  // Keyboard accessibility
+  document.querySelectorAll('.nav-item').forEach(item => {
+    item.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        setActive(item);
+      }
+    });
+  });
+
+  // =====================
+  // LOGIN / SESSION
+  // =====================
+  const ADMIN_LOGIN    = 'Admin';
+  const ADMIN_PASSWORD = 'Admin1207';
+
+  let savePasswordEnabled = false;
+
+  // Toshkent vaqtida sana va vaqt formatlash
+  function getTashkentNow() {
+    const now = new Date();
+    const utc = now.getTime() + now.getTimezoneOffset() * 60000;
+    return new Date(utc + 5 * 3600000);
+  }
+
+  function formatDate(d) {
+    const pad = n => String(n).padStart(2, '0');
+    return `${pad(d.getDate())}.${pad(d.getMonth()+1)}.${d.getFullYear()}`;
+  }
+
+  function formatTime(d) {
+    const pad = n => String(n).padStart(2, '0');
+    return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  }
+
+  function addDays(dateStr, days) {
+    // dateStr: "kun.oy.yil" formatida
+    const parts = dateStr.split('.');
+    const d = new Date(parseInt(parts[2]), parseInt(parts[1])-1, parseInt(parts[0]));
+    d.setDate(d.getDate() + days);
+    return formatDate(d);
+  }
+
+  // Foydalanuvchilar ro'yxati (admin + oddiy users)
+  // Har bir user: { login, password, name, role, regDate, regTime, subType, subGrantedAt }
+  function getUsers() {
+    try {
+      const raw = localStorage.getItem('tmx_users');
+      if (raw) return JSON.parse(raw);
+    } catch(e) {}
+    return [];
+  }
+
+  function saveUsers(users) {
+    localStorage.setItem('tmx_users', JSON.stringify(users));
+  }
+
+  function getCurrentSession() {
+    try {
+      const raw = localStorage.getItem('tmx_session');
+      if (raw) return JSON.parse(raw);
+    } catch(e) {}
+    return null;
+  }
+
+  function saveSession(session) {
+    localStorage.setItem('tmx_session', JSON.stringify(session));
+  }
+
+  function clearSession() {
+    localStorage.removeItem('tmx_session');
+  }
+
+  // Foydalanuvchi topish
+  function findUser(login) {
+    // Admin har doim mavjud
+    if (login === ADMIN_LOGIN) {
+      const users = getUsers();
+      const adminUser = users.find(u => u.login === ADMIN_LOGIN);
+      if (adminUser) return adminUser;
+      // Admin default yozuvi
+      return {
+        login: ADMIN_LOGIN,
+        password: ADMIN_PASSWORD,
+        name: 'Admin',
+        role: 'Administrator',
+        regDate: null,
+        regTime: null,
+        subType: 'Premium',
+        subGrantedAt: null
+      };
+    }
+    const users = getUsers();
+    return users.find(u => u.login === login) || null;
+  }
+
+  // Obuna muddati hisoblash
+  function calcSubExpiry(user) {
+    if (user.role === 'Administrator') return 'Cheksiz';
+    if (user.subType === 'Premium' && user.subGrantedAt) {
+      return addDays(user.subGrantedAt, 30);
+    }
+    // Bepul: ro'yxatdan o'tgan sanadan 3 kun
+    if (user.regDate) {
+      return addDays(user.regDate, 3);
+    }
+    return '—';
+  }
+
+  // UI ni yangilash (1A konteyner)
+  function updateProfileUI(user) {
+    if (!user) {
+      document.getElementById('avatarChar').textContent = '?';
+      document.getElementById('userName').textContent   = 'Foydalanuvchi';
+      document.getElementById('userSub').textContent    = 'Kiring va to\'liq foydalaning';
+      return;
+    }
+    const firstLetter = (user.name || user.login || '?').charAt(0).toUpperCase();
+    document.getElementById('avatarChar').textContent = firstLetter;
+    document.getElementById('userName').textContent   = user.name || user.login;
+    document.getElementById('userSub').textContent    = user.role || 'Foydalanuvchi';
+  }
+
+  // Profile overlay ma'lumotlarini to'ldirish
+  function fillProfileOverlay(user) {
+    if (!user) return;
+    const firstLetter = (user.name || user.login || '?').charAt(0).toUpperCase();
+    document.getElementById('profileAvatarChar').textContent = firstLetter;
+    document.getElementById('profileUserName').textContent   = user.name || user.login;
+    document.getElementById('profileUserRole').textContent   = user.role || 'Foydalanuvchi';
+    document.getElementById('profileRegDate').textContent    = user.regDate || '—';
+    document.getElementById('profileRegTime').textContent    = user.regTime || '—';
+    document.getElementById('profileSubType').textContent    = user.subType || 'Bepul';
+    document.getElementById('profileSubExpiry').textContent  = calcSubExpiry(user);
+  }
+
+  // 1A bosilganda: kirgan bo'lsa profile, kirilmagan bo'lsa login
+  function onContainer1aClick() {
+    const c1a = document.getElementById('container1a');
+    c1a.classList.add('pressed');
+    setTimeout(() => c1a.classList.remove('pressed'), 120);
+
+    const session = getCurrentSession();
+    if (session && session.login) {
+      const user = findUser(session.login);
+      if (user) {
+        fillProfileOverlay(user);
+        openProfileOverlay();
+        return;
+      }
+    }
+    openLoginOverlay();
+  }
+
+  // Profile overlay ochish/yopish
+  function openProfileOverlay() {
+    const overlay = document.getElementById('profileOverlay');
+    overlay.classList.add('open');
+    const body = document.getElementById('profileBody');
+    if (body) body.scrollTop = 0;
+    // Ortga tugmani ko'rsat (overlay tashqarisida, chinakam fixed)
+    const backBtn = document.getElementById('profileBackBtn');
+    if (backBtn) { backBtn.style.transition = 'none'; backBtn.style.opacity = '1'; backBtn.style.pointerEvents = 'auto'; }
+  }
+
+  function closeProfileOverlay(fromSwipe, swipeDur) {
+    const dur = fromSwipe ? (swipeDur || 160) : 160;
+    const overlay = document.getElementById('profileOverlay');
+
+    // 1. Back tugmasi: o'z joyida (fixed) opacity 1→0
+    const backBtn = document.getElementById('profileBackBtn');
+    if (backBtn) { backBtn.style.transition = `opacity ${dur}ms linear`; backBtn.style.opacity = '0'; }
+
+    // 2. container-1a pressed kulrangi: oq rangga qaytsin (transparent EMAS — asosiy oq fon yo'qolmasin)
+    const triggerCont = document.getElementById('container1a');
+    if (triggerCont) {
+      triggerCont.style.transition = `background-color ${dur / 2}ms linear`;
+      triggerCont.style.backgroundColor = '#ffffff';
+    }
+
+    if (!fromSwipe) { overlay.style.transition = `transform ${dur}ms cubic-bezier(0.4, 0, 0.2, 1)`; }
+    overlay.classList.remove('open');
+
+    function onEnd() {
+      overlay.removeEventListener('transitionend', onEnd);
+      overlay.style.transition = ''; overlay.style.transform = '';
+      if (backBtn)    { backBtn.style.transition = ''; backBtn.style.opacity = '0'; backBtn.style.pointerEvents = 'none'; }
+      if (triggerCont){ triggerCont.style.transition = ''; triggerCont.style.backgroundColor = ''; triggerCont.classList.remove('pressed'); }
+    }
+    overlay.addEventListener('transitionend', onEnd);
+  }
+
+  // Login overlay ochish/yopish
+  function openLoginOverlay() {
+    const overlay = document.getElementById('loginOverlay');
+    overlay.classList.add('open');
+    const body = document.getElementById('loginBody');
+    if (body) body.scrollTop = 0;
+    // Ortga va Kirish tugmalarini ko'rsat (overlay tashqarisida, chinakam fixed)
+    const backBtn  = document.getElementById('loginBackBtn');
+    const loginBtn = document.getElementById('loginBtn1a2');
+    if (backBtn)  { backBtn.style.transition  = 'none'; backBtn.style.opacity  = '1'; backBtn.style.pointerEvents  = 'auto'; }
+    if (loginBtn) { loginBtn.style.transition = 'none'; loginBtn.style.opacity = '1'; loginBtn.style.pointerEvents = 'auto'; }
+  }
+
+  function closeLoginOverlay(fromSwipe, swipeDur) {
+    const dur = fromSwipe ? (swipeDur || 160) : 160;
+    const overlay  = document.getElementById('loginOverlay');
+
+    // 1. Back tugmasi va Kirish tugmasi: o'z joyida (fixed) opacity 1→0
+    const backBtn  = document.getElementById('loginBackBtn');
+    const loginBtn = document.getElementById('loginBtn1a2');
+    if (backBtn)  { backBtn.style.transition  = `opacity ${dur}ms linear`; backBtn.style.opacity  = '0'; }
+    if (loginBtn) { loginBtn.style.transition = `opacity ${dur}ms linear`; loginBtn.style.opacity = '0'; }
+
+    // 2. container-1a pressed kulrangi: oq rangga qaytsin (transparent EMAS — asosiy oq fon yo'qolmasin)
+    const triggerCont = document.getElementById('container1a');
+    if (triggerCont) {
+      triggerCont.style.transition = `background-color ${dur / 2}ms linear`;
+      triggerCont.style.backgroundColor = '#ffffff';
+    }
+
+    if (!fromSwipe) { overlay.style.transition = `transform ${dur}ms cubic-bezier(0.4, 0, 0.2, 1)`; }
+    overlay.classList.remove('open');
+    document.getElementById('loginErrorMsg').classList.remove('visible');
+
+    function onEnd() {
+      overlay.removeEventListener('transitionend', onEnd);
+      overlay.style.transition = ''; overlay.style.transform = '';
+      if (backBtn)    { backBtn.style.transition  = ''; backBtn.style.opacity  = '0'; backBtn.style.pointerEvents  = 'none'; }
+      if (loginBtn)   { loginBtn.style.transition = ''; loginBtn.style.opacity = '0'; loginBtn.style.pointerEvents = 'none'; }
+      if (triggerCont){ triggerCont.style.transition = ''; triggerCont.style.backgroundColor = ''; triggerCont.classList.remove('pressed'); }
+    }
+    overlay.addEventListener('transitionend', onEnd);
+  }
+
+  function onLoginInput(el) {
+    el.classList.toggle('has-value', el.value.length > 0);
+    document.getElementById('loginErrorMsg').classList.remove('visible');
+  }
+
+  function toggleSavePassword() {
+    savePasswordEnabled = !savePasswordEnabled;
+    const track = document.getElementById('savePasswordToggle');
+    track.classList.toggle('on', savePasswordEnabled);
+  }
+
+  function doLogin() {
+    const loginVal = document.getElementById('loginInput').value.trim();
+    const passVal  = document.getElementById('passwordInput').value;
+    const errEl    = document.getElementById('loginErrorMsg');
+
+    // Admin tekshirish
+    const isAdmin = (loginVal === ADMIN_LOGIN && passVal === ADMIN_PASSWORD);
+
+    // Oddiy foydalanuvchi tekshirish
+    const users = getUsers();
+    const matchUser = users.find(u => u.login === loginVal && u.password === passVal);
+
+    if (!isAdmin && !matchUser) {
+      errEl.classList.add('visible');
+      return;
+    }
+
+    errEl.classList.remove('visible');
+
+    const now = getTashkentNow();
+    const regDate = formatDate(now);
+    const regTime = formatTime(now);
+
+    let user;
+    if (isAdmin) {
+      // Admin: localStorage dan olish yoki yaratish
+      const existingAdmin = users.find(u => u.login === ADMIN_LOGIN);
+      if (existingAdmin) {
+        user = existingAdmin;
+      } else {
+        user = {
+          login: ADMIN_LOGIN,
+          password: ADMIN_PASSWORD,
+          name: 'Admin',
+          role: 'Administrator',
+          regDate: regDate,
+          regTime: regTime,
+          subType: 'Premium',
+          subGrantedAt: regDate
+        };
+        users.push(user);
+        saveUsers(users);
+      }
+    } else {
+      user = matchUser;
+    }
+
+    // Sessiyani saqlash
+    saveSession({ login: user.login });
+
+    // UI yangilash
+    updateProfileUI(user);
+    closeLoginOverlay();
+  }
+
+  // Sahifa yuklanganda sessiyani tiklash
+  // =====================
+  // TUGMALAR UCHUN TOUCH HANDLERLAR
+  // iOS da pointer-events dinamik o'zgarganda onclick ishlamay qolishi mumkin.
+  // Shuning uchun har bir ortga/kirish tugmasiga to'g'ridan-to'g'ri touchend qo'shamiz.
+  // =====================
+  (function initButtonHandlers() {
+    function addTouchHandler(id, handler) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      // touchstart: swipe interceptorini to'xtatib qo'yish + vizual feedback
+      el.addEventListener('touchstart', function(e) {
+        if (el.style.pointerEvents !== 'auto') return;
+        e.stopPropagation();
+      }, { passive: true });
+      // touchend: asosiy action
+      el.addEventListener('touchend', function(e) {
+        if (el.style.pointerEvents !== 'auto') return;
+        e.preventDefault();
+        e.stopPropagation();
+        handler();
+      }, { passive: false });
+    }
+
+    addTouchHandler('sectionBackBtn',    function() { closeSection(); });
+    addTouchHandler('loginBackBtn',      function() { closeLoginOverlay(); });
+    addTouchHandler('loginBtn1a2',       function() { doLogin(); });
+    addTouchHandler('profileBackBtn',    function() { closeProfileOverlay(); });
+    addTouchHandler('instrumentBackBtn', function() { closeInstrumentPage(); });
+  })();
+
+  // Press feedback uchun 1A konteyner
+  (function() {
+    const c1a = document.getElementById('container1a');
+    c1a.addEventListener('touchstart', () => {
+      c1a.classList.add('pressed');
+    }, { passive: true });
+    c1a.addEventListener('touchend', () => {
+      setTimeout(() => c1a.classList.remove('pressed'), 120);
+    }, { passive: true });
+    c1a.addEventListener('touchcancel', () => {
+      c1a.classList.remove('pressed');
+    }, { passive: true });
+  })();
+</script>
+</body>
+</html>
